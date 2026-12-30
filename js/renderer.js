@@ -542,6 +542,121 @@ window.AquariumRenderer = (function () {
     ctx.restore();
   }
 
+  function drawLantern(ctx, x, y, s, time, color, accent) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = color || "#94a3b8";
+    ctx.fillRect(-16, -8, 32, 8);
+    ctx.fillRect(-8, -32, 16, 24);
+    ctx.fillRect(-14, -46, 28, 16);
+    // Atap limas
+    ctx.beginPath();
+    ctx.moveTo(-22, -44); ctx.lineTo(0, -60); ctx.lineTo(22, -44);
+    ctx.closePath(); ctx.fill();
+    // Cahaya hangat berdenyut lembut
+    const glow = 0.65 + Math.sin(time * 2.4) * 0.25;
+    const lg = ctx.createRadialGradient(0, -38, 2, 0, -38, 26);
+    lg.addColorStop(0, `rgba(254, 240, 138, ${glow})`);
+    lg.addColorStop(1, "rgba(254, 240, 138, 0)");
+    ctx.fillStyle = lg;
+    ctx.beginPath(); ctx.arc(0, -38, 26, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = accent || "#fef08a";
+    ctx.fillRect(-6, -43, 12, 10);
+    ctx.restore();
+  }
+
+  function drawChest(ctx, x, y, s, time, color, accent) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = color || "#92400e";
+    ctx.fillRect(-26, -24, 52, 24);
+    ctx.fillStyle = accent || "#facc15";
+    ctx.fillRect(-26, -24, 52, 4);
+    ctx.fillRect(-6, -22, 12, 10);
+    ctx.fillStyle = "#b45309";
+    ctx.beginPath();
+    ctx.ellipse(0, -24, 26, 12, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    // Kilau emas di atas peti
+    const sparkle = 0.45 + Math.sin(time * 3.8) * 0.35;
+    ctx.fillStyle = `rgba(253, 224, 71, ${sparkle})`;
+    ctx.beginPath(); ctx.arc(-10, -28, 3.5, 0, Math.PI * 2); ctx.arc(12, -26, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAnchor(ctx, x, y, s, color, accent) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.rotate(0.18);
+    ctx.strokeStyle = color || "#b45309";
+    ctx.lineWidth = 7;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(0, -52); ctx.lineTo(0, -6);
+    ctx.moveTo(-16, -40); ctx.lineTo(16, -40);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -18, 22, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+    ctx.strokeStyle = accent || "#fde047";
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, -56, 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCrystal(ctx, x, y, s, time, color, accent) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    const pulse = 0.5 + Math.sin(time * 2.8) * 0.25;
+    const g = ctx.createRadialGradient(0, -28, 4, 0, -28, 40);
+    g.addColorStop(0, `rgba(216, 180, 254, ${pulse})`);
+    g.addColorStop(1, "rgba(168, 85, 247, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, -28, 40, 0, Math.PI * 2); ctx.fill();
+
+    const drawShard = (dx, h, w, rot) => {
+      ctx.save();
+      ctx.translate(dx, 0);
+      ctx.rotate(rot);
+      ctx.fillStyle = color || "#a855f7";
+      ctx.beginPath();
+      ctx.moveTo(-w, 0); ctx.lineTo(-w * 0.6, -h * 0.78); ctx.lineTo(0, -h); ctx.lineTo(w * 0.6, -h * 0.78); ctx.lineTo(w, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = accent || "#e9d5ff";
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath(); ctx.moveTo(-w * 0.5, -h * 0.15); ctx.lineTo(0, -h); ctx.lineTo(w * 0.2, -h * 0.25); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    };
+    drawShard(-16, 36, 8, -0.28);
+    drawShard(16, 40, 8, 0.25);
+    drawShard(0, 56, 11, 0);
+    ctx.restore();
+  }
+
+  function drawLotus(ctx, x, y, s, time, color, accent) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    const sway = Math.sin(time * 1.8) * 3;
+    ctx.fillStyle = "#16a34a";
+    ctx.beginPath(); ctx.ellipse(0, -4, 28, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(sway, -8);
+    ctx.fillStyle = color || "#f472b6";
+    for (let i = -2; i <= 2; i++) {
+      ctx.save();
+      ctx.rotate(i * 0.36);
+      ctx.beginPath(); ctx.ellipse(0, -12, 7, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = accent || "#fef08a";
+    ctx.beginPath(); ctx.arc(0, -10, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   function drawDecorations(ctx, width, sandY, time, mod, unlockedIds) {
     const decors = mod.decorations || [];
     decors.forEach((d) => {
@@ -573,6 +688,21 @@ window.AquariumRenderer = (function () {
           break;
         case "ship":
           drawShip(ctx, x, y, s, d.color, d.accent);
+          break;
+        case "lantern":
+          drawLantern(ctx, x, y, s, time, d.color, d.accent);
+          break;
+        case "chest":
+          drawChest(ctx, x, y, s, time, d.color, d.accent);
+          break;
+        case "anchor":
+          drawAnchor(ctx, x, y, s, d.color, d.accent);
+          break;
+        case "crystal":
+          drawCrystal(ctx, x, y, s, time, d.color, d.accent);
+          break;
+        case "lotus":
+          drawLotus(ctx, x, y, s, time, d.color, d.accent);
           break;
         default:
           drawCoral(ctx, x, y, s, d.color || "#63c5da", d.accent || "#cbf3ff");

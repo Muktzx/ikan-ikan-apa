@@ -172,6 +172,28 @@ window.AquariumAudio = (function () {
         playTone({ type: "sine", freq: 180, freqEnd: 480, duration: 0.16, gainPeak: 0.16 });
         playTone({ type: "sine", freq: 480, freqEnd: 220, duration: 0.16, gainPeak: 0.12, delay: 0.1 });
         break;
+      case "epic_appear":
+        // Shimmering Fmaj7 arpeggio yang lembut & memuaskan (eargasm Epic!)
+        [349.23, 440.0, 523.25, 659.25, 698.46, 880.0].forEach((f, idx) => {
+          playTone({ type: "sine", freq: f, duration: 0.42, gainPeak: 0.12, delay: idx * 0.065 });
+          playTone({ type: "triangle", freq: f * 2, duration: 0.25, gainPeak: 0.04, delay: idx * 0.065 + 0.02 });
+        });
+        break;
+      case "legend_appear":
+        // Harp kristal emas berlapis (eargasm Legendary!)
+        [261.63, 392.0, 493.88, 523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, idx) => {
+          playTone({ type: "sine", freq: f, duration: 0.55, gainPeak: 0.11, delay: idx * 0.06 });
+          playTone({ type: "triangle", freq: f * 1.5, duration: 0.3, gainPeak: 0.045, delay: idx * 0.06 + 0.03 });
+        });
+        break;
+      case "gila_appear":
+        // Kosmik 5-star gacha fanfare lembut & megah (eargasm Gila Kamuuu!)
+        playTone({ type: "sine", freq: 130.81, duration: 0.9, gainPeak: 0.14 });
+        [261.63, 329.63, 392.0, 493.88, 587.33, 659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98].forEach((f, idx) => {
+          playTone({ type: "sine", freq: f, duration: 0.65, gainPeak: 0.1, delay: 0.04 + idx * 0.05 });
+          playTone({ type: "triangle", freq: f * 2, duration: 0.35, gainPeak: 0.038, delay: 0.06 + idx * 0.05 });
+        });
+        break;
       case "splash":
       default:
         playTone({ type: "sine", freq: 260, freqEnd: 460, duration: 0.1, gainPeak: 0.1 });

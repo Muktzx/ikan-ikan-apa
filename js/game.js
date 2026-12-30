@@ -57,6 +57,8 @@
     diamonds: 0,
     snailsOwned: 0,
     extraFoodLevel: 0,
+    goldenSunLevel: 0,
+    calmCurrentLevel: 0,
     unlockedDecors: [],
     discovered: {} // speciesId -> count penampakan
   };
@@ -202,13 +204,10 @@
     if (curIdx >= Math.max(0, minIdx)) {
       showRarityBanner(rarity, sp.name);
       const anim = sp.entranceAnimation || "";
-      if (anim === "putri_cahaya") AudioSys.play("bell");
-      else if (anim === "penelan_taring") AudioSys.play("snap");
-      else if (anim === "raja_agar") AudioSys.play("boing");
-      else if (anim === "buntal_plongo") AudioSys.play("pop");
-      else if (anim === "lele_roti") AudioSys.play("bonk");
-      else if (rarity === "gila" || rarity === "legend") AudioSys.play("diamond");
-      else if (rarity === "epic") AudioSys.play("grow");
+      if (rarity === "gila") AudioSys.play("gila_appear");
+      else if (rarity === "legend") AudioSys.play("legend_appear");
+      else if (rarity === "epic") AudioSys.play("epic_appear");
+      else if (anim === "putri_cahaya") AudioSys.play("bell");
     }
 
     return visitor;
@@ -303,6 +302,8 @@
       diamonds: gameState.diamonds,
       snailsOwned: gameState.snailsOwned,
       extraFoodLevel: gameState.extraFoodLevel,
+      goldenSunLevel: gameState.goldenSunLevel,
+      calmCurrentLevel: gameState.calmCurrentLevel,
       unlockedDecors: Array.from(unlockedDecorSet),
       discovered: gameState.discovered || {},
       fishes: fishes.map((f) => f.serialize())
@@ -317,6 +318,8 @@
       gameState.diamonds = typeof saved.diamonds === "number" ? saved.diamonds : 0;
       gameState.snailsOwned = typeof saved.snailsOwned === "number" ? saved.snailsOwned : 0;
       gameState.extraFoodLevel = typeof saved.extraFoodLevel === "number" ? saved.extraFoodLevel : 0;
+      gameState.goldenSunLevel = typeof saved.goldenSunLevel === "number" ? saved.goldenSunLevel : 0;
+      gameState.calmCurrentLevel = typeof saved.calmCurrentLevel === "number" ? saved.calmCurrentLevel : 0;
       gameState.discovered = saved.discovered && typeof saved.discovered === "object" ? saved.discovered : {};
       unlockedDecorSet = new Set(Array.isArray(saved.unlockedDecors) ? saved.unlockedDecors : []);
       fishes = (Array.isArray(saved.fishes) ? saved.fishes : []).map((f) => {
@@ -573,6 +576,7 @@
         width,
         sandY,
         surfaceY,
+        goldenSunLevel: gameState.goldenSunLevel || 0,
         foods,
         mod,
         species,
@@ -583,13 +587,14 @@
           }
         },
         onDropCoin: (f, type, value) => {
+          const bonusLife = (inter.coinLifetime ?? 18) + gameState.calmCurrentLevel * 8;
           coins.push(new Coin(
             f.x,
             f.y + 8,
             type,
             value,
             inter.coinFallSpeed ?? 36,
-            inter.coinLifetime ?? 18
+            bonusLife
           ));
         },
         onGrow: (f, sp) => {
@@ -942,7 +947,8 @@
         const canBuy = gameState.coins >= (d.price ?? 0);
         const card = document.createElement("div");
         card.className = "card";
-        const preview = d.image ? `<img src="${d.image}" alt="${d.name}" />` : (d.type === "shell" ? "🐚" : d.type === "helmet" ? "🤿" : d.type === "ship" ? "⛵" : "🪸");
+        const decorIcons = { shell: "🐚", helmet: "🤿", ship: "⛵", lantern: "🏮", chest: "🧰", anchor: "⚓", crystal: "🔮", lotus: "🪷" };
+        const preview = d.image ? `<img src="${d.image}" alt="${d.name}" />` : (decorIcons[d.type] || "🪸");
         card.innerHTML = `
           <div class="card-preview" style="font-size:1.5rem;">${preview}</div>
           <div class="card-info">
@@ -1020,6 +1026,62 @@
         });
       }
       list.appendChild(foodCard);
+
+      // Upgrade 3: Sinar Matahari Emas (bonus koin lebih cepat)
+      const sunPrice = 220 + gameState.goldenSunLevel * 240;
+      const sunCard = document.createElement("div");
+      sunCard.className = "card";
+      sunCard.innerHTML = `
+        <div class="card-preview" style="font-size:1.6rem;">☀️</div>
+        <div class="card-info">
+          <div class="card-title">Sinar Matahari Emas <span class="badge-gold badge">Lv.${gameState.goldenSunLevel}</span></div>
+          <div class="card-desc">Menyegarkan sungai sehingga ikan dewasa lebih rajin menjatuhkan koin & berlian!</div>
+        </div>
+        <button class="btn btn-primary" ${gameState.coins >= sunPrice && gameState.goldenSunLevel < 5 ? "" : "disabled"}>
+          ${gameState.goldenSunLevel >= 5 ? "Maks" : `🪙 ${sunPrice}`}
+        </button>
+      `;
+      if (gameState.goldenSunLevel < 5) {
+        sunCard.querySelector("button").addEventListener("click", () => {
+          if (gameState.coins < sunPrice) return;
+          gameState.coins -= sunPrice;
+          gameState.goldenSunLevel += 1;
+          AudioSys.play("buy");
+          showToast("Sinar Matahari Emas ditingkatkan!");
+          updateHud();
+          saveProgress();
+          renderShop();
+        });
+      }
+      list.appendChild(sunCard);
+
+      // Upgrade 4: Arus Tenang (koin & berlian bertahan lebih lama)
+      const calmPrice = 160 + gameState.calmCurrentLevel * 180;
+      const calmCard = document.createElement("div");
+      calmCard.className = "card";
+      calmCard.innerHTML = `
+        <div class="card-preview" style="font-size:1.6rem;">🌊</div>
+        <div class="card-info">
+          <div class="card-title">Arus Tenang <span class="badge">Lv.${gameState.calmCurrentLevel}</span></div>
+          <div class="card-desc">Menjaga koin & berlian bertahan +8 detik lebih lama di air sebelum menghilang.</div>
+        </div>
+        <button class="btn btn-primary" ${gameState.coins >= calmPrice && gameState.calmCurrentLevel < 5 ? "" : "disabled"}>
+          ${gameState.calmCurrentLevel >= 5 ? "Maks" : `🪙 ${calmPrice}`}
+        </button>
+      `;
+      if (gameState.calmCurrentLevel < 5) {
+        calmCard.querySelector("button").addEventListener("click", () => {
+          if (gameState.coins < calmPrice) return;
+          gameState.coins -= calmPrice;
+          gameState.calmCurrentLevel += 1;
+          AudioSys.play("buy");
+          showToast("Arus Tenang ditingkatkan!");
+          updateHud();
+          saveProgress();
+          renderShop();
+        });
+      }
+      list.appendChild(calmCard);
     }
 
     shopBody.appendChild(list);
@@ -1033,162 +1095,40 @@
       const intro = document.createElement("div");
       intro.className = "code-note";
       intro.style.marginBottom = "12px";
-      intro.innerHTML = `Upload gambar ikanmu (PNG/WebP/GIF/SVG transparan) di sini, atau taruh di folder <code>mods/fish/</code>. Semua ikan otomatis muncul di <b>Toko</b> dan bisa di-spawn langsung!`;
+      intro.innerHTML = `Mod hanya mengubah <b>tampilan visual</b> (gambar & arah hadap ikan). <b>Duit, harga, nilai koin, & rarity dikunci</b> agar permainan tetap adil & seru!`;
       modBody.appendChild(intro);
-
-      const addBox = document.createElement("div");
-      addBox.className = "card card-col";
-      addBox.style.marginBottom = "14px";
-      addBox.innerHTML = `
-        <div class="card-title">+ Upload Ikan Baru</div>
-        <div class="form-grid" style="margin-top:8px;">
-          <div class="field">
-            <label>Nama Ikan</label>
-            <input type="text" id="newFishName" placeholder="mis. Ikan Koki Ku" />
-          </div>
-          <div class="field">
-            <label>Arah Gambar Asli</label>
-            <select id="newFishFacing">
-              <option value="right">Menghadap Kanan →</option>
-              <option value="left">← Menghadap Kiri</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Harga Toko (Koin)</label>
-            <input type="number" id="newFishPrice" value="80" min="0" />
-          </div>
-          <div class="field">
-            <label>Ukuran Dasar (px)</label>
-            <input type="number" id="newFishSize" value="44" min="18" max="120" />
-          </div>
-          <div class="field field-full">
-            <label>Rarity (Probabilitas Muncul Lewat)</label>
-            <select id="newFishRarity">
-              <option value="common">Common</option>
-              <option value="rare">Rare</option>
-              <option value="epic">Epic</option>
-              <option value="legend">Legend</option>
-              <option value="gila">Gila Kamuuu ✨🌈</option>
-            </select>
-          </div>
-          <div class="field field-full">
-            <label class="file-label" style="justify-content:center;">
-              <span>📁 Pilih Gambar Ikan & Tambahkan</span>
-              <input type="file" id="newFishFile" accept="image/*" />
-            </label>
-          </div>
-        </div>
-      `;
-      addBox.querySelector("#newFishFile").addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const dataUrl = await ModLoader.readFileAsDataUrl(file);
-        const rawName = addBox.querySelector("#newFishName").value.trim();
-        const name = rawName || ModLoader.prettifyName(file.name);
-        const facing = addBox.querySelector("#newFishFacing").value;
-        const price = Math.max(0, Number(addBox.querySelector("#newFishPrice").value) || 80);
-        const baseSize = Math.max(18, Math.min(120, Number(addBox.querySelector("#newFishSize").value) || 44));
-        const rarity = addBox.querySelector("#newFishRarity").value || "common";
-        const id = `custom_${Date.now().toString(36)}`;
-        mod.fishSpecies.push({
-          id,
-          name,
-          rarity,
-          price,
-          description: "Ikan kustom buatan sendiri!",
-          image: dataUrl,
-          facing,
-          style: "guppy",
-          speed: 58,
-          baseSize,
-          coinValue: Math.max(15, Math.round(price * 0.3)),
-          diamondChance: 0.22,
-          dropInterval: 11,
-          foodNeededMedium: 2,
-          foodNeededLarge: 5,
-          fallbackColors: { body: "#6bd4ff", fin: "#ff88b8", belly: "#e8fbff", stripe: "#ffe66d", eye: "#16242d" }
-        });
-        await ModLoader.saveCurrentMod();
-        spawnFish(id);
-        showToast(`${name} berhasil ditambahkan & langsung berenang!`);
-        renderModStudio();
-      });
-      modBody.appendChild(addBox);
 
       const listTitle = document.createElement("div");
       listTitle.className = "section-title";
-      listTitle.textContent = `Daftar Spesies (${mod.fishSpecies.length})`;
+      listTitle.textContent = `Ganti Tampilan Ikan (${mod.fishSpecies.length})`;
       modBody.appendChild(listTitle);
 
       const list = document.createElement("div");
       list.className = "card-list";
       mod.fishSpecies.forEach((sp, idx) => {
+        const rKey = sp.rarity || "common";
+        const rInfo = getTierInfo(rKey);
         const card = document.createElement("div");
         card.className = "card card-col";
         card.innerHTML = `
           <div style="display:flex;align-items:center;gap:12px;">
             <div class="card-preview">${makeFishPreviewHtml(sp)}</div>
             <div class="card-info">
-              <div class="card-title">${sp.name} ${sp.image ? '<span class="badge">Gambar Kustom</span>' : ""}</div>
-              <div class="card-desc">ID: <code>${sp.id}</code></div>
+              <div class="card-title">${sp.name} <span class="badge badge-${rKey}">${rInfo.label}</span></div>
+              <div class="card-desc">ID: <code>${sp.id}</code> • Rarity terkunci</div>
             </div>
-            <button class="btn btn-sm btn-primary" data-spawn="${sp.id}">+ Spawn</button>
           </div>
           <div class="form-grid" style="margin-top:8px;">
             <div class="field">
-              <label>Nama</label>
-              <input type="text" data-field="name" value="${sp.name}" />
-            </div>
-            <div class="field">
-              <label>Arah Asli</label>
+              <label>Arah Gambar Asli</label>
               <select data-field="facing">
                 <option value="right" ${sp.facing !== "left" ? "selected" : ""}>Kanan →</option>
                 <option value="left" ${sp.facing === "left" ? "selected" : ""}>← Kiri</option>
               </select>
             </div>
             <div class="field">
-              <label>Ukuran</label>
+              <label>Ukuran Tampilan</label>
               <input type="number" data-field="baseSize" value="${sp.baseSize ?? 38}" min="18" max="120" />
-            </div>
-            <div class="field">
-              <label>Kecepatan</label>
-              <input type="number" data-field="speed" value="${sp.speed ?? 56}" min="15" max="160" />
-            </div>
-            <div class="field">
-              <label>Harga</label>
-              <input type="number" data-field="price" value="${sp.price ?? 50}" min="0" />
-            </div>
-            <div class="field">
-              <label>Nilai Koin</label>
-              <input type="number" data-field="coinValue" value="${sp.coinValue ?? 20}" min="1" />
-            </div>
-            <div class="field">
-              <label>Rarity</label>
-              <select data-field="rarity">
-                <option value="common" ${(sp.rarity || "common") === "common" ? "selected" : ""}>Common</option>
-                <option value="rare" ${sp.rarity === "rare" ? "selected" : ""}>Rare</option>
-                <option value="epic" ${sp.rarity === "epic" ? "selected" : ""}>Epic</option>
-                <option value="legend" ${sp.rarity === "legend" ? "selected" : ""}>Legendary</option>
-                <option value="gila" ${sp.rarity === "gila" ? "selected" : ""}>Gila Kamuuu</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Animasi Kemunculan</label>
-              <select data-field="entranceAnimation">
-                <option value="naga_samudra" ${sp.entranceAnimation === "naga_samudra" ? "selected" : ""}>🐉 Naga Samudra (Kilat & Kabut)</option>
-                <option value="lewiatan_tuna" ${sp.entranceAnimation === "lewiatan_tuna" ? "selected" : ""}>🌀 Lewiatan Tuna (Pusaran)</option>
-                <option value="putri_cahaya" ${sp.entranceAnimation === "putri_cahaya" ? "selected" : ""}>✨ Putri Cahaya (Tirai & Lonceng)</option>
-                <option value="pari_batara" ${sp.entranceAnimation === "pari_batara" ? "selected" : ""}>💠 Pari Batara (Scan Biru)</option>
-                <option value="penelan_taring" ${sp.entranceAnimation === "penelan_taring" ? "selected" : ""}>👁️ Penelan Taring (Gelap & Snap)</option>
-                <option value="belut_tengkorak" ${sp.entranceAnimation === "belut_tengkorak" ? "selected" : ""}>💀 Belut Tengkorak (Retakan Ungu)</option>
-                <option value="piranha_peti" ${sp.entranceAnimation === "piranha_peti" ? "selected" : ""}>🪙 Piranha Peti (Koin Meletup)</option>
-                <option value="jurang_hampa" ${sp.entranceAnimation === "jurang_hampa" ? "selected" : ""}>🌑 Jurang Hampa (Inversi)</option>
-                <option value="raja_agar" ${sp.entranceAnimation === "raja_agar" ? "selected" : ""}>🍮 Raja Agar (Boing-Boing)</option>
-                <option value="buntal_plongo" ${sp.entranceAnimation === "buntal_plongo" ? "selected" : ""}>🎈 Buntal Plongo (3x Pop)</option>
-                <option value="lele_roti" ${sp.entranceAnimation === "lele_roti" ? "selected" : ""}>🍞 Lele Roti (Bonk!)</option>
-                <option value="bebek_disko" ${sp.entranceAnimation === "bebek_disko" ? "selected" : ""}>🪩 Bebek Disko (Sorot & Confetti)</option>
-                <option value="rainbow_flash" ${!sp.entranceAnimation || sp.entranceAnimation === "rainbow_flash" ? "selected" : ""}>🌈 Kilat Pelangi</option>
-              </select>
             </div>
           </div>
           <div class="btn-row">
@@ -1196,28 +1136,14 @@
               <span>🖼️ Ganti Gambar</span>
               <input type="file" accept="image/*" data-replace-img="${idx}" />
             </label>
-            <button class="btn btn-sm" data-test-anim="${sp.id}">🎬 Tes Animasi</button>
-            ${sp.image ? `<button class="btn btn-sm" data-clear-img="${idx}">Pakai Default</button>` : ""}
-            ${mod.fishSpecies.length > 1 ? `<button class="btn btn-sm btn-danger" data-del-fish="${idx}">Hapus</button>` : ""}
+            <button class="btn btn-sm btn-danger" data-clear-img="${idx}">Hapus Mod / Default</button>
           </div>
         `;
-
-        card.querySelector("[data-spawn]").addEventListener("click", () => {
-          spawnFish(sp.id);
-          AudioSys.play("buy");
-          showToast(`Spawn 1 ${sp.name}`);
-        });
-
-        card.querySelector("[data-test-anim]")?.addEventListener("click", () => {
-          AudioSys.unlock();
-          spawnRandomVisitor("gila", sp.id);
-          showToast(`Tes animasi kemunculan: ${sp.name}!`);
-        });
 
         card.querySelectorAll("[data-field]").forEach((inp) => {
           inp.addEventListener("change", async () => {
             const k = inp.dataset.field;
-            sp[k] = ["baseSize", "speed", "price", "coinValue"].includes(k) ? Number(inp.value) : inp.value;
+            sp[k] = k === "baseSize" ? Number(inp.value) : inp.value;
             await ModLoader.saveCurrentMod();
           });
         });
@@ -1232,20 +1158,59 @@
         });
 
         card.querySelector("[data-clear-img]")?.addEventListener("click", async () => {
-          sp.image = "";
+          const baseSp = (window.AQUARIUM_MOD?.fishSpecies || []).find((b) => b.id === sp.id);
+          sp.image = baseSp?.image || "";
+          sp.facing = baseSp?.facing || "left";
+          sp.baseSize = baseSp?.baseSize || 38;
           await ModLoader.saveCurrentMod();
+          showToast(`Tampilan ${sp.name} dikembalikan ke default!`);
           renderModStudio();
         });
 
-        card.querySelector("[data-del-fish]")?.addEventListener("click", async () => {
-          mod.fishSpecies.splice(idx, 1);
-          fishes = fishes.filter((f) => f.speciesId !== sp.id);
+        list.appendChild(card);
+      });
+      modBody.appendChild(list);
+    } else if (activeModTab === "chars") {
+      const intro = document.createElement("div");
+      intro.className = "code-note";
+      intro.style.marginBottom = "12px";
+      intro.innerHTML = `Ganti tampilan foto <b>karakter & hewan desa</b> yang berjalan di tepi sungai. Hewan & karakter bersifat ambient (tidak bisa dibeli).`;
+      modBody.appendChild(intro);
+
+      const list = document.createElement("div");
+      list.className = "card-list";
+      (mod.characters || []).forEach((ch, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-preview">${ch.image ? `<img src="${ch.image}" alt="${ch.name}" />` : "🚶"}</div>
+          <div class="card-info">
+            <div class="card-title">${ch.name} ${ch.isAnimal ? '<span class="badge">Hewan</span>' : '<span class="badge badge-gold">Warga</span>'}</div>
+            <div class="card-desc">ID: <code>${ch.id}</code></div>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <label class="file-label">
+              <span>Ganti</span>
+              <input type="file" accept="image/*" data-ch-up="${idx}" />
+            </label>
+            <button class="btn btn-sm btn-danger" data-ch-reset="${idx}">Reset</button>
+          </div>
+        `;
+        card.querySelector("[data-ch-up]").addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          ch.image = await ModLoader.readFileAsDataUrl(file);
           await ModLoader.saveCurrentMod();
-          updateHud();
-          saveProgress();
+          showToast(`Tampilan ${ch.name} diperbarui!`);
           renderModStudio();
         });
-
+        card.querySelector("[data-ch-reset]").addEventListener("click", async () => {
+          const baseCh = (window.AQUARIUM_MOD?.characters || []).find((b) => b.id === ch.id);
+          ch.image = baseCh?.image || "";
+          await ModLoader.saveCurrentMod();
+          showToast(`${ch.name} dikembalikan ke default!`);
+          renderModStudio();
+        });
         list.appendChild(card);
       });
       modBody.appendChild(list);

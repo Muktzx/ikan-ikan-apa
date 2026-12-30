@@ -189,7 +189,8 @@ window.AquariumEntities = (function () {
 
       // Penjatuhan koin/berlian (hanya ikan peliharaan dewasa / stage >= 1)
       if (!this.isVisitor && this.stage >= 1) {
-        this.dropTimer -= dt * (this.stage === 2 ? 1.15 : 0.72);
+        const sunBonus = 1 + (ctx.goldenSunLevel || 0) * 0.16;
+        this.dropTimer -= dt * (this.stage === 2 ? 1.15 : 0.72) * sunBonus;
         if (this.dropTimer <= 0) {
           const minInt = inter.dropIntervalMin ?? 9;
           const maxInt = Math.max(minInt + 1, inter.dropIntervalMax ?? 17);

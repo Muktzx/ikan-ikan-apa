@@ -112,35 +112,35 @@ window.AQUARIUM_MOD = {
     tiers: {
       common: {
         label: "Common",
-        weight: 64,
+        weight: 68,
         color: "#cbd5e1",
         glow: "",
         rewardMult: 1
       },
       rare: {
         label: "Rare",
-        weight: 22,
+        weight: 23,
         color: "#4cc9f0",
         glow: "rgba(76, 201, 240, 0.45)",
         rewardMult: 2
       },
       epic: {
         label: "Epic",
-        weight: 9,
+        weight: 6.5,
         color: "#c77dff",
         glow: "rgba(199, 125, 255, 0.52)",
         rewardMult: 4
       },
       legend: {
         label: "Legendary",
-        weight: 4,
+        weight: 2.2,
         color: "#ffd166",
         glow: "rgba(255, 209, 102, 0.62)",
         rewardMult: 8
       },
       gila: {
         label: "Gila Kamuuu",
-        weight: 0.8,
+        weight: 0.3,
         color: "#ff4d94",
         glow: "rgba(255, 77, 148, 0.78)",
         rewardMult: 22
@@ -277,6 +277,66 @@ window.AQUARIUM_MOD = {
       accent: "#b8ebff",
       x: 0.65,
       scale: 0.9,
+      image: "",
+      unlocked: false
+    },
+    {
+      id: "lentera_jawa",
+      name: "Lentera Batu Jawa",
+      price: 290,
+      type: "lantern",
+      color: "#94a3b8",
+      accent: "#fef08a",
+      x: 0.38,
+      scale: 1.0,
+      image: "",
+      unlocked: false
+    },
+    {
+      id: "peti_harta",
+      name: "Peti Harta Berkilau",
+      price: 380,
+      type: "chest",
+      color: "#92400e",
+      accent: "#facc15",
+      x: 0.56,
+      scale: 1.05,
+      image: "",
+      unlocked: false
+    },
+    {
+      id: "jangkar_kuno",
+      name: "Jangkar Emas Kuno",
+      price: 340,
+      type: "anchor",
+      color: "#b45309",
+      accent: "#fde047",
+      x: 0.88,
+      scale: 1.0,
+      image: "",
+      unlocked: false
+    },
+    {
+      id: "kristal_ajaib",
+      name: "Kristal Air Ajaib",
+      price: 460,
+      type: "crystal",
+      color: "#a855f7",
+      accent: "#e9d5ff",
+      x: 0.08,
+      scale: 1.05,
+      image: "",
+      unlocked: false
+    },
+    {
+      id: "teratai_cahaya",
+      name: "Teratai Bercahaya",
+      price: 240,
+      type: "lotus",
+      color: "#f472b6",
+      accent: "#fef08a",
+      x: 0.71,
+      scale: 0.95,
       image: "",
       unlocked: false
     }
