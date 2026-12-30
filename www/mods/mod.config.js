@@ -87,8 +87,8 @@ window.AQUARIUM_MOD = {
 
   sounds: {
     enabled: true,
-    volume: 0.55,
-    ambientEnabled: false,
+    volume: 0.65,
+    ambientEnabled: true,
     // Kosongkan string untuk memakai suara sintetis cozy bawaan Web Audio API.
     // Isi dengan path file di mods/sounds/ untuk menggantinya!
     feed: "",    // Contoh: "mods/sounds/feed.wav"

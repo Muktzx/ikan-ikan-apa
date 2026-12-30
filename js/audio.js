@@ -10,8 +10,86 @@ window.AquariumAudio = (function () {
   let soundMap = {}; // key -> url / dataURL
   let audioCache = {}; // url -> HTMLAudioElement (cloneable template)
   let ambientEl = null;
-  let ambientEnabled = false;
+  let ambientEnabled = true;
   let ambientSrc = "";
+  let musicTimer = null;
+  let musicStep = 0;
+  let riverNode = null;
+  let riverGain = null;
+
+  // Tangga nada pentatonik Nusantara (Slendro / Pelog hangat & menenangkan)
+  const GAMELAN_MELODY = [
+    293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63,
+    293.66, 261.63, 329.63, 392.00, 523.25, 587.33, 523.25, 440.00
+  ];
+  const GAMELAN_BASS = [146.83, 196.00, 130.81, 164.81];
+
+  function startProceduralRiver() {
+    const ac = ensureContext();
+    if (!ac || riverNode) return;
+    try {
+      const len = ac.sampleRate * 2;
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        // Brown/soft water noise
+        data[i] = (last + 0.03 * white) / 1.03;
+        last = data[i];
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = ac.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 520;
+      filter.Q.value = 0.7;
+
+      riverGain = ac.createGain();
+      riverGain.gain.value = enabled && ambientEnabled ? volume * 0.09 : 0;
+
+      src.connect(filter);
+      filter.connect(riverGain);
+      riverGain.connect(ac.destination);
+      src.start();
+      riverNode = src;
+    } catch (e) {}
+  }
+
+  function startProceduralGamelan() {
+    if (musicTimer) return;
+    musicTimer = setInterval(() => {
+      if (!enabled || !ambientEnabled || soundMap.ambient) return;
+      const ac = ensureContext();
+      if (!ac || ac.state !== "running") return;
+
+      const note = GAMELAN_MELODY[musicStep % GAMELAN_MELODY.length];
+      // Nada Saron/Gender lembut (fundamental + shimmer harmonik tipis)
+      playTone({ type: "sine", freq: note, duration: 1.35, gainPeak: 0.065 });
+      playTone({ type: "triangle", freq: note * 2, duration: 0.55, gainPeak: 0.022, delay: 0.015 });
+
+      // Gong/Kenong bass hangat tiap 4 ketukan
+      if (musicStep % 4 === 0) {
+        const bass = GAMELAN_BASS[Math.floor(musicStep / 4) % GAMELAN_BASS.length];
+        playTone({ type: "sine", freq: bass, duration: 2.2, gainPeak: 0.08 });
+      }
+      musicStep++;
+    }, 950);
+  }
+
+  function stopProceduralMusic() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+    if (riverGain && ctx) {
+      try {
+        riverGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+      } catch (e) {}
+    }
+  }
 
   function ensureContext() {
     if (!ctx) {
@@ -59,20 +137,34 @@ window.AquariumAudio = (function () {
 
   function syncAmbient() {
     const targetSrc = soundMap.ambient || "";
-    if (!enabled || !ambientEnabled || !targetSrc) {
-      if (ambientEl) {
-        ambientEl.pause();
-      }
+    if (!enabled || !ambientEnabled) {
+      if (ambientEl) ambientEl.pause();
+      stopProceduralMusic();
       return;
     }
 
+    if (!targetSrc) {
+      // Gunakan musik santai pentatonik Nusantara + gemericik sungai bawaan!
+      if (ambientEl) ambientEl.pause();
+      startProceduralRiver();
+      if (riverGain && ctx) {
+        try {
+          riverGain.gain.setTargetAtTime(volume * 0.09, ctx.currentTime, 0.2);
+        } catch (e) {}
+      }
+      startProceduralGamelan();
+      return;
+    }
+
+    // Jika user upload musik MP3/OGG kustom, matikan musik prosedural & putar file user
+    stopProceduralMusic();
     if (!ambientEl || ambientSrc !== targetSrc) {
       if (ambientEl) ambientEl.pause();
       ambientEl = new Audio(targetSrc);
       ambientEl.loop = true;
       ambientSrc = targetSrc;
     }
-    ambientEl.volume = Math.max(0, Math.min(1, volume * 0.45));
+    ambientEl.volume = Math.max(0, Math.min(1, volume * 0.5));
     ambientEl.play().catch(() => {});
   }
 

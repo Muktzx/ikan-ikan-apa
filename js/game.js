@@ -1717,6 +1717,9 @@
         ["buy", "Beli Item"],
         ["grow", "Ikan Tumbuh Besar"],
         ["pet", "Elus Ikan"],
+        ["epic_appear", "✨ Muncul Ikan Epic (Eargasm)"],
+        ["legend_appear", "👑 Muncul Ikan Legendary (Eargasm)"],
+        ["gila_appear", "🌈 Muncul Rate Gila Kamuuu (Eargasm)"],
         ["ambient", "Musik Latar Bawah Air"]
       ];
       const list = document.createElement("div");
@@ -1981,6 +1984,9 @@
 
   window.addEventListener("resize", resize);
   window.addEventListener("beforeunload", saveProgress);
+
+  // Aktifkan audio & musik santai Nusantara otomatis saat sentuhan/klik pertama di layar mana pun
+  document.addEventListener("pointerdown", () => AudioSys.unlock(), { once: true });
 
   resize();
   loadProgress();
