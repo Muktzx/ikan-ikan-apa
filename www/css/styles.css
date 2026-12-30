@@ -724,17 +724,28 @@ html, body {
   top: 56px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 4px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
-  background: rgba(10, 34, 50, 0.72);
-  border: 1px solid rgba(255, 212, 92, 0.45);
+  background: rgba(10, 34, 50, 0.8);
+  border: 1px solid rgba(255, 212, 92, 0.55);
   color: #fff3c4;
   font-size: 0.74rem;
   font-weight: 700;
   backdrop-filter: blur(8px);
   z-index: 18;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+.event-pill:hover {
+  transform: translateX(-50%) scale(1.03);
+  filter: brightness(1.1);
+}
+.event-pill.has-reward {
+  border-color: #fde047;
+  box-shadow: 0 0 16px rgba(253, 224, 71, 0.55);
 }
 
 /* Mini-Game Prompt & HUD */

@@ -59,39 +59,89 @@
   let activeMiniGame = null; // { type: "bubble_pop"|"coin_rain", timeLeft, score, spawnTimer }
   let zenMode = false;
 
-  // Deteksi Event Dunia Nyata otomatis dari tanggal perangkat
+  // Kalender 12 Event Bulanan Non-Stop Sepanjang Tahun + Hadiah Eksklusif!
+  const MONTHLY_EVENTS = {
+    1:  { id: "jan_hujan",    label: "🎆 Tahun Baru & Musim Hujan",   desc: "Bonus ikan langka pembuka tahun!",               rewardCoins: 250, rewardDiamonds: 5,  decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.4,  gila: 1.45 } },
+    2:  { id: "feb_imlek",    label: "🧧 Imlek & Cap Go Meh",         desc: "Naga Samudra & Arwana lebih sering lewat!",      rewardCoins: 300, rewardDiamonds: 8,  decorId: "lentera_jawa",    boost: { rare: 1.25, epic: 1.4,  legend: 1.55, gila: 1.85 } },
+    3:  { id: "mar_ramadan",  label: "🌙 Ramadan & Nyepi",            desc: "Suasana sungai tenang & bonus keberuntungan!",   rewardCoins: 280, rewardDiamonds: 6,  decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.45, gila: 1.5 } },
+    4:  { id: "apr_lebaran",  label: "✨ Lebaran & Hari Kartini",      desc: "Bonus raya penuh berkah di Sungai Cozy!",        rewardCoins: 350, rewardDiamonds: 10, decorId: "peti_harta",      boost: { rare: 1.3,  epic: 1.4,  legend: 1.5,  gila: 1.6 } },
+    5:  { id: "mei_waisak",   label: "🪷 Waisak & Festival Lampion",  desc: "Lampion bercahaya & bonus Teratai Ajaib!",       rewardCoins: 260, rewardDiamonds: 7,  decorId: "teratai_cahaya",  boost: { rare: 1.25, epic: 1.35, legend: 1.45, gila: 1.5 } },
+    6:  { id: "jun_panas",    label: "☀️ Liburan Musim Panas",        desc: "Air jernih berkilau, ikan aktif berenang!",      rewardCoins: 250, rewardDiamonds: 6,  decorId: "",                boost: { rare: 1.3,  epic: 1.3,  legend: 1.35, gila: 1.4 } },
+    7:  { id: "jul_sungai",   label: "🎋 Festival Sungai & Layangan", desc: "Perayaan desa tepi sungai penuh koin!",          rewardCoins: 270, rewardDiamonds: 7,  decorId: "jangkar_kuno",    boost: { rare: 1.25, epic: 1.4,  legend: 1.45, gila: 1.5 } },
+    8:  { id: "agt_merdeka",  label: "🇮🇩 Kemerdekaan 17 Agustus",     desc: "Pesta Sungai Nusantara — bonus rarity besar!",   rewardCoins: 400, rewardDiamonds: 12, decorId: "",                boost: { rare: 1.3,  epic: 1.4,  legend: 1.5,  gila: 1.75 } },
+    9:  { id: "sep_panen",    label: "🌾 Panen Raya Nusantara",       desc: "Panen koin & ikan berkualitas tinggi!",          rewardCoins: 260, rewardDiamonds: 7,  decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.4,  gila: 1.5 } },
+    10: { id: "okt_halloween",label: "🎃 Halloween & Malam Misteri",  desc: "Ikan Seram Rate Gila 2x lebih sering muncul!",   rewardCoins: 350, rewardDiamonds: 10, decorId: "kristal_ajaib",   boost: { rare: 1.15, epic: 1.35, legend: 1.45, gila: 2.0 } },
+    11: { id: "nov_pahlawan", label: "⚔️ Hari Pahlawan & Hujan Deras",desc: "Arus deras membawa ikan Legendary lewat!",       rewardCoins: 300, rewardDiamonds: 8,  decorId: "",                boost: { rare: 1.25, epic: 1.4,  legend: 1.55, gila: 1.6 } },
+    12: { id: "des_natal",    label: "🎄✨ Natal & Pesta Akhir Tahun", desc: "Bonus kilau akhir tahun & hadiah terbesar!",     rewardCoins: 450, rewardDiamonds: 15, decorId: "kristal_ajaib",   boost: { rare: 1.3,  epic: 1.45, legend: 1.6,  gila: 1.9 } }
+  };
+
   function getActiveWorldEvent() {
     const now = new Date();
-    const m = now.getMonth() + 1; // 1..12
-    const d = now.getDate();      // 1..31
-    if ((m === 1 && d >= 20) || (m === 2 && d <= 25)) {
-      return { id: "imlek", label: "🧧 Event Imlek", desc: "Bonus peluang ikan langka & Naga Samudra!", boost: { rare: 1.25, epic: 1.4, legend: 1.55, gila: 1.8 } };
+    const m = now.getMonth() + 1;
+    const ev = MONTHLY_EVENTS[m] || MONTHLY_EVENTS[1];
+    return { ...ev, yearKey: `${ev.id}_${now.getFullYear()}` };
+  }
+
+  function isEventRewardClaimed(ev) {
+    return Array.isArray(gameState.claimedEvents) && gameState.claimedEvents.includes(ev.yearKey);
+  }
+
+  function claimCurrentEventReward() {
+    const ev = getActiveWorldEvent();
+    if (!ev || isEventRewardClaimed(ev)) {
+      showToast("Hadiah event bulan ini sudah diklaim!");
+      return;
     }
-    if (m === 3 || (m === 4 && d <= 20)) {
-      return { id: "lebaran", label: "🌙 Event Ramadan & Lebaran", desc: "Bonus keberuntungan ikan langka!", boost: { rare: 1.25, epic: 1.35, legend: 1.45, gila: 1.5 } };
+    if (!Array.isArray(gameState.claimedEvents)) gameState.claimedEvents = [];
+    gameState.claimedEvents.push(ev.yearKey);
+    gameState.coins += ev.rewardCoins;
+    gameState.diamonds += ev.rewardDiamonds;
+    let extraMsg = "";
+    if (ev.decorId && !unlockedDecorSet.has(ev.decorId)) {
+      unlockedDecorSet.add(ev.decorId);
+      const dec = (mod.decorations || []).find((d) => d.id === ev.decorId);
+      if (dec) extraMsg = ` + Dekorasi Eksklusif "${dec.name}"`;
     }
-    if (m === 8) {
-      return { id: "merdeka", label: "🇮🇩 Event 17 Agustus", desc: "Pesta Sungai Nusantara — bonus rarity aktif!", boost: { rare: 1.3, epic: 1.3, legend: 1.4, gila: 1.5 } };
+    AudioSys.play("gila_appear");
+    for (let i = 0; i < 24; i++) {
+      particles.push(new Particle(width * 0.5, height * 0.35, "sparkle", `hsl(${Math.random() * 360},100%,72%)`));
     }
-    if ((m === 10 && d >= 20) || (m === 11 && d <= 3)) {
-      return { id: "halloween", label: "🎃 Event Halloween", desc: "Ikan Seram Rate Gila lebih sering muncul!", boost: { rare: 1.15, epic: 1.35, legend: 1.4, gila: 2.0 } };
+    showToast(`🎁 Hadiah ${ev.label}: +${ev.rewardCoins} 🪙 & +${ev.rewardDiamonds} 💎${extraMsg}!`);
+    updateHud();
+    updateEventPill();
+    saveProgress();
+    if (!shopDrawer.classList.contains("hidden") && activeShopTab === "dex") {
+      renderShop();
     }
-    if ((m === 12 && d >= 15) || (m === 1 && d <= 5)) {
-      return { id: "natal_tahun_baru", label: "🎄✨ Event Natal & Tahun Baru", desc: "Bonus kilau akhir tahun — rarity meningkat!", boost: { rare: 1.25, epic: 1.4, legend: 1.5, gila: 1.75 } };
-    }
-    return null;
   }
 
   function updateEventPill() {
     if (!eventPill) return;
     const ev = getActiveWorldEvent();
     if (ev && !zenMode) {
-      eventPill.textContent = `${ev.label} • Bonus Rarity!`;
+      const unclaimed = !isEventRewardClaimed(ev);
+      eventPill.textContent = unclaimed ? `🎁 ${ev.label} • Klaim Hadiah!` : `${ev.label} • Bonus Rarity!`;
+      eventPill.classList.toggle("has-reward", unclaimed);
       eventPill.classList.remove("hidden");
     } else {
       eventPill.classList.add("hidden");
     }
   }
+
+  eventPill?.addEventListener("click", () => {
+    AudioSys.unlock();
+    const ev = getActiveWorldEvent();
+    if (ev && !isEventRewardClaimed(ev)) {
+      claimCurrentEventReward();
+    } else {
+      activeShopTab = "dex";
+      document.querySelectorAll("[data-shop-tab]").forEach((t) => {
+        t.classList.toggle("active", t.dataset.shopTab === "dex");
+      });
+      renderShop();
+      openDrawer(shopDrawer);
+    }
+  });
 
   let activeShopTab = "fish";
   let activeCatalogFilter = "all";
@@ -107,6 +157,7 @@
     goldenSunLevel: 0,
     calmCurrentLevel: 0,
     miniGamesEnabled: true,
+    claimedEvents: [],
     unlockedDecors: [],
     discovered: {} // speciesId -> count penampakan
   };
@@ -364,6 +415,7 @@
       goldenSunLevel: gameState.goldenSunLevel,
       calmCurrentLevel: gameState.calmCurrentLevel,
       miniGamesEnabled: gameState.miniGamesEnabled !== false,
+      claimedEvents: Array.isArray(gameState.claimedEvents) ? gameState.claimedEvents : [],
       unlockedDecors: Array.from(unlockedDecorSet),
       discovered: gameState.discovered || {},
       fishes: fishes.map((f) => f.serialize())
@@ -381,6 +433,7 @@
       gameState.goldenSunLevel = typeof saved.goldenSunLevel === "number" ? saved.goldenSunLevel : 0;
       gameState.calmCurrentLevel = typeof saved.calmCurrentLevel === "number" ? saved.calmCurrentLevel : 0;
       gameState.miniGamesEnabled = saved.miniGamesEnabled !== false;
+      gameState.claimedEvents = Array.isArray(saved.claimedEvents) ? saved.claimedEvents : [];
       gameState.discovered = saved.discovered && typeof saved.discovered === "object" ? saved.discovered : {};
       unlockedDecorSet = new Set(Array.isArray(saved.unlockedDecors) ? saved.unlockedDecors : []);
       fishes = (Array.isArray(saved.fishes) ? saved.fishes : []).map((f) => {
@@ -1026,6 +1079,28 @@
       const allSpecies = mod.fishSpecies || [];
       const unlockedCount = allSpecies.filter((s) => (gameState.discovered?.[s.id] || 0) > 0).length;
       const pct = allSpecies.length > 0 ? Math.round((unlockedCount / allSpecies.length) * 100) : 0;
+
+      const evNow = getActiveWorldEvent();
+      const evClaimed = isEventRewardClaimed(evNow);
+      const evCard = document.createElement("div");
+      evCard.className = "card card-col";
+      evCard.style.marginBottom = "10px";
+      evCard.style.borderColor = evClaimed ? "rgba(176,238,255,0.2)" : "rgba(253,224,71,0.65)";
+      evCard.innerHTML = `
+        <div class="card-title">${evNow.label} ${evClaimed ? '<span class="badge">Sudah Diklaim</span>' : '<span class="badge badge-gold">🎁 Hadiah Aktif!</span>'}</div>
+        <div class="card-desc">${evNow.desc}</div>
+        <div class="card-desc" style="color:#fde047;">Hadiah eksklusif: +${evNow.rewardCoins} 🪙 & +${evNow.rewardDiamonds} 💎${evNow.decorId ? " + Dekorasi Eksklusif!" : ""}</div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="btnClaimEvCard" ${evClaimed ? "disabled" : ""}>${evClaimed ? "Sudah Diklaim Bulan Ini" : "🎁 Klaim Hadiah Event"}</button>
+        </div>
+      `;
+      if (!evClaimed) {
+        evCard.querySelector("#btnClaimEvCard").addEventListener("click", () => {
+          AudioSys.unlock();
+          claimCurrentEventReward();
+        });
+      }
+      shopBody.appendChild(evCard);
 
       const prog = document.createElement("div");
       prog.className = "catalog-progress-wrap";
