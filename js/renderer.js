@@ -1507,8 +1507,9 @@ window.AquariumRenderer = (function () {
       ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
     }
 
-    const bgSrc = mod.theme?.backgroundImage;
-    const bgImg = bgSrc ? window.AquariumModLoader.loadImage(bgSrc) : null;
+    // Default latar desa bersih bila backgroundImage kosong (agar tidak pernah fallback ke kotak prosedural!)
+    const bgSrc = mod.theme?.backgroundImage || "mods/backgrounds/desa_darat.png";
+    const bgImg = window.AquariumModLoader.loadImage(bgSrc);
 
     if (bgImg) {
       const isPanorama = bgImg.naturalWidth / Math.max(1, bgImg.naturalHeight) > 2.5;

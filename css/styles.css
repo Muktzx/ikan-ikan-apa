@@ -51,13 +51,13 @@ html, body {
 /* HUD Atas */
 .hud-top {
   position: fixed;
-  top: 14px;
-  left: 14px;
-  right: 14px;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   pointer-events: none;
   z-index: 20;
   transition: opacity 0.25s ease, transform 0.25s ease;
@@ -719,8 +719,12 @@ html, body {
 }
 
 @media (max-width: 640px) {
+  .hud-top { flex-wrap: nowrap; gap: 6px; }
+  .currency-bar, .hud-actions { flex-wrap: nowrap; gap: 5px; }
   .btn-label { display: none; }
-  .pill { padding: 6px 10px; font-size: 0.85rem; }
+  .pill { padding: 5px 8px; font-size: 0.78rem; gap: 4px; }
+  .btn-glass { padding: 6px 8px; font-size: 0.9rem; }
+  .btn-icon-only { width: 32px; height: 32px; }
   .form-grid { grid-template-columns: 1fr; }
-  .hint-toast { font-size: 0.72rem; bottom: 10px; }
+  .hint-toast { font-size: 0.7rem; bottom: max(10px, env(safe-area-inset-bottom)); }
 }

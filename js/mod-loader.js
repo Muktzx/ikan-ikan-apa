@@ -72,12 +72,21 @@ window.AquariumModLoader = (function () {
   async function init() {
     let mod = getBaseMod();
 
-    // Gabungkan dari mods/mod.config.json bila ada di server lokal
+    // Gabungkan dari mods/mod.config.json bila ada di server lokal / Android Capacitor
     const jsonMod = await tryFetchJsonMod();
     if (jsonMod) {
+      const baseBg = mod.theme?.backgroundImage;
+      const baseChars = mod.characters;
       const fish = mergeById(mod.fishSpecies, jsonMod.fishSpecies);
       const decor = mergeById(mod.decorations, jsonMod.decorations);
       mod = deepMerge(mod, jsonMod);
+      // Jangan pernah timpa backgroundImage/characters bawaan dengan kosong!
+      if (!mod.theme?.backgroundImage && baseBg) {
+        mod.theme.backgroundImage = baseBg;
+      }
+      if (!Array.isArray(mod.characters) || mod.characters.length === 0) {
+        mod.characters = baseChars || [];
+      }
       mod.fishSpecies = fish;
       mod.decorations = decor;
     }
@@ -188,6 +197,9 @@ window.AquariumModLoader = (function () {
     });
     (currentMod.decorations || []).forEach((d) => {
       if (d.image) loadImage(d.image);
+    });
+    (currentMod.characters || []).forEach((c) => {
+      if (c.image) loadImage(c.image);
     });
   }
 
