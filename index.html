@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#147999" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sungai Cozy" />
+  <title>Cozy Virtual Aquarium — Sungai Indonesia</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="aquariumCanvas" aria-label="Akuarium Virtual"></canvas>
+
+    <!-- HUD Atas -->
+    <header class="hud-top" id="hudTop">
+      <div class="currency-bar">
+        <div class="pill coin-pill" title="Koin">
+          <span class="pill-icon">🪙</span>
+          <span id="coinsValue">150</span>
+        </div>
+        <div class="pill diamond-pill" title="Berlian">
+          <span class="pill-icon">💎</span>
+          <span id="diamondsValue">0</span>
+        </div>
+        <div class="pill fish-pill" title="Jumlah Ikan">
+          <span class="pill-icon">🐟</span>
+          <span id="fishCountValue">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="btn-glass" id="btnCatalog" title="Katalog Koleksi Ikan">
+          <span>📖</span>
+          <span class="btn-label" id="catalogCountLabel">Katalog</span>
+        </button>
+        <button class="btn-glass" id="btnShop" title="Toko Ikan & Dekorasi">
+          <span>🛍️</span>
+          <span class="btn-label">Toko</span>
+        </button>
+        <button class="btn-glass btn-accent" id="btnMods" title="Mod Studio — Kustomisasi Ikan, Tampilan, Interaksi & Suara">
+          <span>🎨</span>
+          <span class="btn-label">Mod Studio</span>
+        </button>
+        <button class="btn-glass btn-icon-only" id="btnSound" title="Suara Aktif/Nonaktif">🔊</button>
+        <button class="btn-glass btn-icon-only" id="btnZen" title="Mode Zen (Sembunyikan UI)">👁️</button>
+      </div>
+    </header>
+
+    <!-- Tombol kembali dari Zen Mode -->
+    <button class="btn-glass zen-exit hidden" id="btnZenExit" title="Tampilkan UI">
+      <span>👁️</span>
+      <span class="btn-label">Tampilkan UI</span>
+    </button>
+
+    <!-- Petunjuk kecil bawah -->
+    <div class="hint-toast" id="hintToast">
+      Klik air untuk memberi makan • Arahkan kursor atau klik koin untuk mengambil • Klik ikan untuk menyapa
+    </div>
+
+    <!-- Panel Toko (Drawer Kanan) -->
+    <aside class="drawer hidden" id="shopDrawer" aria-label="Toko Akuarium">
+      <div class="drawer-header">
+        <div>
+          <h2>Toko Akuarium</h2>
+          <p class="drawer-sub">Beli ikan, dekorasi, dan upgrade santai</p>
+        </div>
+        <button class="btn-close" data-close="shopDrawer" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-shop-tab="fish">🐟 Ikan</button>
+        <button class="tab" data-shop-tab="dex">📖 Katalog</button>
+        <button class="tab" data-shop-tab="decor">🪸 Dekorasi</button>
+        <button class="tab" data-shop-tab="upgrade">✨ Upgrade</button>
+      </div>
+
+      <div class="drawer-body" id="shopBody"></div>
+    </aside>
+
+    <!-- Panel Mod Studio (Modal/Drawer Lebar) -->
+    <aside class="drawer drawer-wide hidden" id="modDrawer" aria-label="Mod Studio">
+      <div class="drawer-header">
+        <div>
+          <h2>Mod Studio</h2>
+          <p class="drawer-sub">Ubah ikan, tampilan, interaksi & suara sesuka hati. Tersimpan otomatis!</p>
+        </div>
+        <button class="btn-close" data-close="modDrawer" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-mod-tab="fish">🐟 Ikan Kustom</button>
+        <button class="tab" data-mod-tab="theme">🌊 Tampilan</button>
+        <button class="tab" data-mod-tab="interaction">🖱️ Interaksi</button>
+        <button class="tab" data-mod-tab="sounds">🔊 Suara</button>
+        <button class="tab" data-mod-tab="items">🪙 Item & Dekor</button>
+        <button class="tab" data-mod-tab="manage">📦 Folder & Export</button>
+      </div>
+
+      <div class="drawer-body" id="modBody"></div>
+    </aside>
+
+    <!-- Banner notifikasi ikan langka lewat -->
+    <div class="rarity-banner hidden" id="rarityBanner"></div>
+
+    <!-- Notifikasi ringan -->
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+
+  <!-- File konfigurasi mod default (bekerja langsung via file:// maupun http) -->
+  <script src="mods/mod.config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/mod-loader.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

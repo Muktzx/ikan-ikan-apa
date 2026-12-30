@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "name": "Cozy Default Aquarium",
+    "author": "Default",
+    "version": "1.0.0",
+    "description": "Versi JSON dari konfigurasi mod. Dimuat otomatis bila dijalankan lewat server lokal."
+  },
+  "theme": {
+    "waterTopColor": "#26b6c9",
+    "waterMidColor": "#147999",
+    "waterBottomColor": "#0b3d5c",
+    "sandTopColor": "#f0d29c",
+    "sandBottomColor": "#c59859",
+    "rayColor": "rgba(255, 250, 214, 0.14)",
+    "rayCount": 6,
+    "raySpeed": 0.35,
+    "ambientOverlay": "rgba(7, 45, 68, 0.08)",
+    "backgroundImage": "",
+    "backgroundFit": "cover",
+    "backgroundOpacity": 0.85,
+    "plantCount": 14,
+    "plantSwaySpeed": 1.0,
+    "plantColors": ["#2d9e6b", "#1f7d59", "#4ec082", "#166b52"],
+    "bubbleSpawnRate": 1.0,
+    "bubbleSpeedMultiplier": 1.0,
+    "causticsEnabled": true
+  },
+  "interaction": {
+    "foodPerClick": 1,
+    "maxFood": 24,
+    "foodFallSpeed": 54,
+    "foodColor": "#b87439",
+    "coinCollectMode": "hover_and_click",
+    "coinHoverRadius": 42,
+    "coinLifetime": 18,
+    "coinFallSpeed": 36,
+    "fishSpeedMultiplier": 1.0,
+    "fishSeekRadius": 340,
+    "dropIntervalMin": 9,
+    "dropIntervalMax": 17,
+    "diamondChance": 0.18,
+    "snailSpeed": 28,
+    "snailAutoCollectRadius": 58,
+    "rippleEnabled": true,
+    "heartParticleEnabled": true,
+    "clickToPetFish": true
+  },
+  "items": {
+    "foodImage": "",
+    "coinImage": "",
+    "diamondImage": "",
+    "snailImage": ""
+  },
+  "sounds": {
+    "enabled": true,
+    "volume": 0.55,
+    "ambientEnabled": false,
+    "feed": "",
+    "eat": "",
+    "coin": "",
+    "diamond": "",
+    "buy": "",
+    "grow": "",
+    "splash": "",
+    "pet": "",
+    "ambient": ""
+  },
+  "raritySystem": {
+    "enabled": true,
+    "spawnIntervalMin": 5,
+    "spawnIntervalMax": 12,
+    "maxVisitors": 4,
+    "announceMinRarity": "rare",
+    "tiers": {
+      "common": { "label": "Common", "weight": 60, "color": "#cbd5e1", "glow": "", "rewardMult": 1 },
+      "rare": { "label": "Rare", "weight": 24, "color": "#4cc9f0", "glow": "rgba(76, 201, 240, 0.45)", "rewardMult": 2 },
+      "epic": { "label": "Epic", "weight": 10, "color": "#c77dff", "glow": "rgba(199, 125, 255, 0.52)", "rewardMult": 4 },
+      "legend": { "label": "Legendary", "weight": 4, "color": "#ffd166", "glow": "rgba(255, 209, 102, 0.62)", "rewardMult": 8 },
+      "gila": { "label": "Gila Kamuuu", "weight": 0.8, "color": "#ff4d94", "glow": "rgba(255, 77, 148, 0.78)", "rewardMult": 22 }
+    }
+  },
+  "fishSpecies": [],
+  "decorations": []
+}

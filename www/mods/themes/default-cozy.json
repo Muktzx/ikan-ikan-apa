@@ -1,0 +1,14 @@
+{
+  "name": "Default Cozy",
+  "waterTopColor": "#26b6c9",
+  "waterMidColor": "#147999",
+  "waterBottomColor": "#0b3d5c",
+  "sandTopColor": "#f0d29c",
+  "sandBottomColor": "#c59859",
+  "rayColor": "rgba(255, 250, 214, 0.14)",
+  "rayCount": 6,
+  "raySpeed": 0.35,
+  "plantCount": 14,
+  "plantSwaySpeed": 1.0,
+  "bubbleSpawnRate": 1.0
+}
