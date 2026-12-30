@@ -16,6 +16,11 @@ window.AquariumAudio = (function () {
   let musicStep = 0;
   let riverNode = null;
   let riverGain = null;
+  let rainNode = null;
+  let rainGain = null;
+  let natureTimer = null;
+  let currentWeather = "cerah";
+  let currentTimePhase = "siang";
 
   // Tangga nada pentatonik Nusantara (Slendro / Pelog hangat & menenangkan)
   const GAMELAN_MELODY = [
@@ -79,14 +84,98 @@ window.AquariumAudio = (function () {
     }, 950);
   }
 
+  function startProceduralRain() {
+    const ac = ensureContext();
+    if (!ac || rainNode) return;
+    try {
+      const len = ac.sampleRate * 2;
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const filter = ac.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 1400;
+
+      rainGain = ac.createGain();
+      rainGain.gain.value = 0;
+
+      src.connect(filter);
+      filter.connect(rainGain);
+      rainGain.connect(ac.destination);
+      src.start();
+      rainNode = src;
+    } catch (e) {}
+  }
+
+  function startNatureAmbient() {
+    if (natureTimer) return;
+    natureTimer = setInterval(() => {
+      if (!enabled || !ambientEnabled) return;
+      const ac = ensureContext();
+      if (!ac || ac.state !== "running") return;
+
+      const isRain = ["hujan", "hujan_deras", "hujan_badai", "hujan_petir"].includes(currentWeather);
+      const isNight = currentTimePhase === "malam" || currentTimePhase === "tengah_malam";
+
+      // Kicau burung lembut saat pagi/siang/sore tidak hujan
+      if (!isRain && !isNight && Math.random() < 0.45) {
+        const f = 1450 + Math.random() * 650;
+        playTone({ type: "sine", freq: f, freqEnd: f * 1.28, duration: 0.11, gainPeak: 0.032 });
+        playTone({ type: "sine", freq: f * 1.18, freqEnd: f * 0.92, duration: 0.14, gainPeak: 0.025, delay: 0.14 });
+      }
+      // Jangkrik malam halus
+      if (isNight && !isRain && Math.random() < 0.65) {
+        playTone({ type: "sine", freq: 3850, duration: 0.06, gainPeak: 0.015 });
+        playTone({ type: "sine", freq: 3850, duration: 0.06, gainPeak: 0.015, delay: 0.09 });
+      }
+      // Guntur jauh yang lembut saat hujan_petir
+      if (currentWeather === "hujan_petir" && Math.random() < 0.28) {
+        playTone({ type: "triangle", freq: 68, freqEnd: 42, duration: 1.4, gainPeak: 0.11 });
+      }
+    }, 3200);
+  }
+
+  function setEnvironment(weather, timePhase) {
+    currentWeather = weather || "cerah";
+    currentTimePhase = timePhase || "siang";
+    if (!ctx) return;
+    if (rainGain) {
+      let target = 0;
+      if (enabled && ambientEnabled) {
+        if (currentWeather === "hujan") target = volume * 0.07;
+        else if (currentWeather === "hujan_deras") target = volume * 0.12;
+        else if (currentWeather === "hujan_badai" || currentWeather === "hujan_petir") target = volume * 0.16;
+        else if (currentWeather === "berangin") target = volume * 0.045;
+      }
+      try {
+        rainGain.gain.setTargetAtTime(target, ctx.currentTime, 0.35);
+      } catch (e) {}
+    }
+  }
+
   function stopProceduralMusic() {
     if (musicTimer) {
       clearInterval(musicTimer);
       musicTimer = null;
     }
+    if (natureTimer) {
+      clearInterval(natureTimer);
+      natureTimer = null;
+    }
     if (riverGain && ctx) {
       try {
         riverGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+      } catch (e) {}
+    }
+    if (rainGain && ctx) {
+      try {
+        rainGain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
       } catch (e) {}
     }
   }
@@ -144,14 +233,17 @@ window.AquariumAudio = (function () {
     }
 
     if (!targetSrc) {
-      // Gunakan musik santai pentatonik Nusantara + gemericik sungai bawaan!
+      // Gunakan musik santai pentatonik Nusantara + gemericik sungai + suara alam!
       if (ambientEl) ambientEl.pause();
       startProceduralRiver();
+      startProceduralRain();
       if (riverGain && ctx) {
         try {
           riverGain.gain.setTargetAtTime(volume * 0.09, ctx.currentTime, 0.2);
         } catch (e) {}
       }
+      setEnvironment(currentWeather, currentTimePhase);
+      startNatureAmbient();
       startProceduralGamelan();
       return;
     }
@@ -303,6 +395,7 @@ window.AquariumAudio = (function () {
     play,
     setEnabled,
     setVolume,
+    setEnvironment,
     unlock,
     isEnabled: () => enabled,
     getVolume: () => volume

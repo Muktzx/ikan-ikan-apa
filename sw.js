@@ -1,4 +1,4 @@
-const CACHE_NAME = "cozy-sungai-v15";
+const CACHE_NAME = "cozy-sungai-v16";
 const CORE_ASSETS = [
   "./",
   "./index.html",

@@ -417,29 +417,50 @@ window.AquariumEntities = (function () {
       this.done = false;
     }
 
-    update(dt, width, villagers, onThrowFood) {
+    update(dt, width, villagers, onThrowFood, env = null) {
       if (this.chatTimer > 0) this.chatTimer = Math.max(0, this.chatTimer - dt);
+      const weather = env?.weather || "cerah";
+      const timePhase = env?.timePhase || "siang";
+      const isRain = ["hujan", "hujan_deras", "hujan_badai", "hujan_petir"].includes(weather);
+      const speedMult = isRain ? 1.45 : (weather === "panas" ? 0.8 : 1.0);
 
       this.stateTimer -= dt;
       if (this.state === "walk") {
-        this.x += this.dir * this.speed * dt;
-        this.walkPhase += dt * (this.isAnimal ? 9.5 : 7.5);
+        this.x += this.dir * this.speed * speedMult * dt;
+        this.walkPhase += dt * (this.isAnimal ? 9.5 : 7.5) * speedMult;
 
-        // Sesekali berhenti untuk mengobrol dengan pejalan lain atau melihat sungai
+        // Sesekali berhenti untuk mengobrol sesuai cuaca & waktu!
         if (this.stateTimer <= 0 && this.x > 60 && this.x < width - 60) {
           const nearby = villagers.find((v) => v !== this && Math.abs(v.x - this.x) < 52);
-          if (nearby && Math.random() < 0.7) {
+          if (nearby && Math.random() < 0.72) {
             this.state = "pause";
             this.stateTimer = rand(2.2, 4.0);
-            const greetings = this.isAnimal
-              ? (this.kind === "ayam" ? ["Kukuruyuk!"] : this.kind === "kucing" ? ["Meong~"] : this.kind === "anjing" ? ["Guk!"] : this.kind === "bebek" ? ["Kwek!"] : ["Mbek~"])
-              : ["Halo!", "Adem ya!", "Banyak ikan!", "Wah bagus!", "Mantap!"];
+            let greetings = ["Halo!", "Adem ya!", "Banyak ikan!", "Wah bagus!", "Mantap!"];
+            if (this.isAnimal) {
+              greetings = this.kind === "ayam" ? ["Kukuruyuk!"] : this.kind === "kucing" ? ["Meong~"] : this.kind === "anjing" ? ["Guk!"] : this.kind === "bebek" ? ["Kwek!"] : ["Mbek~"];
+            } else if (weather === "hujan_petir" || weather === "hujan_badai") {
+              greetings = ["Waduh badai!", "Ayo berteduh!", "Petirnya besar!"];
+            } else if (isRain) {
+              greetings = ["Hujan adem~", "Lele pasti keluar!", "Bawa payung yuk!"];
+            } else if (weather === "panas" || weather === "kemarau") {
+              greetings = ["Panas banget!", "Haus nih...", "Gerahnya!"];
+            } else if (weather === "berangin") {
+              greetings = ["Anginnya kencang!", "Sejuk banget!"];
+            } else if (weather === "berkabut") {
+              greetings = ["Berkabut tebal!", "Mistis banget..."];
+            } else if (timePhase === "senja" || timePhase === "sore") {
+              greetings = ["Senja indah~", "Waktunya pulang."];
+            } else if (timePhase === "malam" || timePhase === "tengah_malam") {
+              greetings = ["Sepi ya...", "Hati-hati ikan seram!", "Bintangnya indah!"];
+            } else if (timePhase === "pagi") {
+              greetings = ["Selamat pagi!", "Segar banget!"];
+            }
             this.chatText = greetings[Math.floor(Math.random() * greetings.length)];
             this.chatTimer = 2.4;
             if (nearby.chatTimer <= 0 && !nearby.isAnimal) {
               nearby.state = "pause";
               nearby.stateTimer = 2.4;
-              nearby.chatText = "Iya nih! 😊";
+              nearby.chatText = isRain ? "Iya, buruan!" : "Iya nih! 😊";
               nearby.chatTimer = 2.2;
             }
           } else if (Math.random() < 0.45) {

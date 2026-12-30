@@ -59,6 +59,90 @@
   let activeMiniGame = null; // { type: "bubble_pop"|"coin_rain", timeLeft, score, spawnTimer }
   let zenMode = false;
 
+  const WEATHER_LABELS = {
+    auto: "Otomatis (Dunia Nyata)",
+    cerah: "☀️ Cerah",
+    kemarau: "🏜️ Kemarau",
+    panas: "🔥 Panas Banget",
+    berawan: "☁️ Berawan",
+    berangin: "💨 Berangin",
+    berkabut: "🌫️ Berkabut",
+    hujan: "🌧️ Hujan",
+    hujan_deras: "🌧️ Hujan Deras",
+    hujan_badai: "🌬️ Hujan Badai",
+    hujan_petir: "⛈️ Hujan Petir"
+  };
+
+  const TIME_LABELS = {
+    auto: "Otomatis (Jam HP/PC)",
+    pagi: "🌅 Pagi (05–10)",
+    siang: "☀️ Siang (10–15)",
+    sore: "🌇 Sore (15–17)",
+    senja: "🌆 Senja (17–19)",
+    malam: "🌙 Malam (19–23)",
+    tengah_malam: "🌌 Tengah Malam (23–05)"
+  };
+
+  let realWeatherCache = "cerah";
+
+  function getActiveTimePhase() {
+    if (gameState.timeOverride && gameState.timeOverride !== "auto") {
+      return gameState.timeOverride;
+    }
+    const h = new Date().getHours();
+    const min = new Date().getMinutes();
+    const t = h + min / 60;
+    if (t >= 5 && t < 10) return "pagi";
+    if (t >= 10 && t < 15) return "siang";
+    if (t >= 15 && t < 17.3) return "sore";
+    if (t >= 17.3 && t < 18.8) return "senja";
+    if (t >= 18.8 && t < 23) return "malam";
+    return "tengah_malam";
+  }
+
+  function getActiveWeather() {
+    if (gameState.weatherOverride && gameState.weatherOverride !== "auto") {
+      return gameState.weatherOverride;
+    }
+    return realWeatherCache || "cerah";
+  }
+
+  function computeOfflineWeather() {
+    // Fallback cuaca musiman Indonesia (100% offline!)
+    const m = new Date().getMonth() + 1;
+    const h = new Date().getHours();
+    const isWetSeason = m >= 10 || m <= 4;
+    if (isWetSeason && (h >= 15 || h <= 6)) {
+      return Math.random() < 0.45 ? "hujan" : "berawan";
+    }
+    if (!isWetSeason && h >= 11 && h <= 15) {
+      return Math.random() < 0.5 ? "panas" : "kemarau";
+    }
+    return "cerah";
+  }
+
+  async function tryFetchRealWeather() {
+    // Opsional bila sedang online: gunakan open-meteo (Jakarta default tanpa perlu izin GPS)
+    try {
+      const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=-6.2&longitude=106.8&current=weather_code,wind_speed_10m,temperature_2m", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const code = data?.current?.weather_code ?? 0;
+      const wind = data?.current?.wind_speed_10m ?? 0;
+      const temp = data?.current?.temperature_2m ?? 28;
+      if (code >= 95) realWeatherCache = "hujan_petir";
+      else if (code >= 80 || code === 65) realWeatherCache = "hujan_deras";
+      else if (code >= 51) realWeatherCache = wind > 25 ? "hujan_badai" : "hujan";
+      else if (code === 45 || code === 48) realWeatherCache = "berkabut";
+      else if (wind > 22) realWeatherCache = "berangin";
+      else if (code >= 2 && code <= 3) realWeatherCache = "berawan";
+      else if (temp >= 33) realWeatherCache = "panas";
+      else realWeatherCache = "cerah";
+    } catch (e) {
+      realWeatherCache = computeOfflineWeather();
+    }
+  }
+
   // Kalender 12 Event Bulanan Non-Stop Sepanjang Tahun + Hadiah Eksklusif!
   const MONTHLY_EVENTS = {
     1:  { id: "jan_hujan",    label: "🎆 Tahun Baru & Musim Hujan",   desc: "Bonus ikan langka pembuka tahun!",               rewardCoins: 250, rewardDiamonds: 5,  decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.4,  gila: 1.45 } },
@@ -158,6 +242,8 @@
     calmCurrentLevel: 0,
     miniGamesEnabled: true,
     wallpaperMode: false,
+    weatherOverride: "auto",
+    timeOverride: "auto",
     claimedEvents: [],
     unlockedDecors: [],
     discovered: {} // speciesId -> count penampakan
@@ -263,8 +349,25 @@
       }
     }
 
-    const pool = list.filter((s) => (s.rarity || "common") === chosenRarity);
-    const finalPool = pool.length > 0 ? pool : list;
+    const weather = getActiveWeather();
+    const timePhase = getActiveTimePhase();
+    const isRain = ["hujan", "hujan_deras", "hujan_badai", "hujan_petir"].includes(weather);
+    const isSpookyTime = timePhase === "malam" || timePhase === "tengah_malam" || weather === "hujan_petir" || weather === "hujan_badai" || weather === "berkabut";
+    const spookyIds = new Set(["gila_penelan_taring", "gila_belut_tengkorak", "gila_piranha_peti", "gila_jurang_hampa", "sungkut_jurang", "belut_hantu_hitam"]);
+    const rainFavIds = new Set(["lele_kampung", "gila_naga_samudra", "gila_lewiatan_tuna", "gila_pari_batara"]);
+
+    // Filter cuaca & waktu: ikan seram tidak muncul di siang cerah terik!
+    const allowedPool = list.filter((s) => {
+      if (spookyIds.has(s.id) && !isSpookyTime) return false;
+      return true;
+    });
+    const basePool = allowedPool.length > 0 ? allowedPool : list;
+
+    let pool = basePool.filter((s) => (s.rarity || "common") === chosenRarity);
+    if (isRain && pool.some((s) => rainFavIds.has(s.id)) && Math.random() < 0.65) {
+      pool = pool.filter((s) => rainFavIds.has(s.id));
+    }
+    const finalPool = pool.length > 0 ? pool : basePool;
     return finalPool[Math.floor(Math.random() * finalPool.length)];
   }
 
@@ -423,6 +526,8 @@
       calmCurrentLevel: gameState.calmCurrentLevel,
       miniGamesEnabled: gameState.miniGamesEnabled !== false,
       wallpaperMode: !!gameState.wallpaperMode,
+      weatherOverride: gameState.weatherOverride || "auto",
+      timeOverride: gameState.timeOverride || "auto",
       claimedEvents: Array.isArray(gameState.claimedEvents) ? gameState.claimedEvents : [],
       unlockedDecors: Array.from(unlockedDecorSet),
       discovered: gameState.discovered || {},
@@ -442,6 +547,8 @@
       gameState.calmCurrentLevel = typeof saved.calmCurrentLevel === "number" ? saved.calmCurrentLevel : 0;
       gameState.miniGamesEnabled = saved.miniGamesEnabled !== false;
       gameState.wallpaperMode = !!saved.wallpaperMode;
+      gameState.weatherOverride = saved.weatherOverride || "auto";
+      gameState.timeOverride = saved.timeOverride || "auto";
       gameState.claimedEvents = Array.isArray(saved.claimedEvents) ? saved.claimedEvents : [];
       gameState.discovered = saved.discovered && typeof saved.discovered === "object" ? saved.discovered : {};
       unlockedDecorSet = new Set(Array.isArray(saved.unlockedDecors) ? saved.unlockedDecors : []);
@@ -743,11 +850,15 @@
       villagers.push(new Villager(width, mod.characters));
       villagerTimer = rand(3.0, 6.5);
     }
+    const curWeather = getActiveWeather();
+    const curTime = getActiveTimePhase();
+    AudioSys.setEnvironment(curWeather, curTime);
+
     for (let i = villagers.length - 1; i >= 0; i--) {
       villagers[i].update(dt, width, villagers, (vx) => {
         foods.push(new Food(vx, surfaceY + 10, inter.foodFallSpeed ?? 54));
         ripples.push(new Ripple(vx, surfaceY + 6));
-      });
+      }, { weather: curWeather, timePhase: curTime });
       if (villagers[i].done) villagers.splice(i, 1);
     }
 
@@ -933,7 +1044,9 @@
       particles,
       floatingTexts,
       entrance: activeEntrance,
-      wallpaperMode: !!gameState.wallpaperMode
+      wallpaperMode: !!gameState.wallpaperMode,
+      weather: curWeather,
+      timePhase: curTime
     });
 
     // Auto-save berkala setiap 8 detik
@@ -1458,6 +1571,42 @@
       modBody.appendChild(list);
     } else if (activeModTab === "theme") {
       const t = mod.theme;
+      const envBox = document.createElement("div");
+      envBox.className = "card card-col";
+      envBox.style.marginBottom = "12px";
+      envBox.innerHTML = `
+        <div class="card-title">🌦️ Cuaca & Waktu Dunia Nyata</div>
+        <div class="card-desc">Cuaca & jam memengaruhi suasana, suara alam, dialog warga, serta ikan yang muncul (ikan seram hanya muncul saat malam/badai/kabut!).</div>
+        <div class="form-grid" style="margin-top:8px;">
+          <div class="field">
+            <label>Cuaca</label>
+            <select id="selWeather">
+              ${Object.entries(WEATHER_LABELS).map(([k, v]) => `<option value="${k}" ${(gameState.weatherOverride || "auto") === k ? "selected" : ""}>${v}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label>Waktu</label>
+            <select id="selTime">
+              ${Object.entries(TIME_LABELS).map(([k, v]) => `<option value="${k}" ${(gameState.timeOverride || "auto") === k ? "selected" : ""}>${v}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="card-desc" style="margin-top:6px;">Aktif sekarang: <b>${WEATHER_LABELS[getActiveWeather()] || getActiveWeather()}</b> • <b>${TIME_LABELS[getActiveTimePhase()] || getActiveTimePhase()}</b></div>
+      `;
+      envBox.querySelector("#selWeather").addEventListener("change", (e) => {
+        gameState.weatherOverride = e.target.value;
+        saveProgress();
+        showToast(`Cuaca: ${WEATHER_LABELS[getActiveWeather()]}`);
+        renderModStudio();
+      });
+      envBox.querySelector("#selTime").addEventListener("change", (e) => {
+        gameState.timeOverride = e.target.value;
+        saveProgress();
+        showToast(`Waktu: ${TIME_LABELS[getActiveTimePhase()]}`);
+        renderModStudio();
+      });
+      modBody.appendChild(envBox);
+
       const presetTitle = document.createElement("div");
       presetTitle.className = "section-title";
       presetTitle.textContent = "Preset Suasana";
@@ -1988,6 +2137,8 @@
   // Aktifkan audio & musik santai Nusantara otomatis saat sentuhan/klik pertama di layar mana pun
   document.addEventListener("pointerdown", () => AudioSys.unlock(), { once: true });
 
+  realWeatherCache = computeOfflineWeather();
+  tryFetchRealWeather();
   resize();
   loadProgress();
   updateEventPill();

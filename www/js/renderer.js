@@ -1624,8 +1624,101 @@ window.AquariumRenderer = (function () {
     });
   }
 
+  function drawTimeAndWeatherOverlay(ctx, width, height, surfaceY, time, weather, timePhase) {
+    ctx.save();
+    // 1. Overlay fase waktu (pagi / siang / sore / senja / malam / tengah_malam)
+    if (timePhase === "pagi") {
+      ctx.fillStyle = "rgba(255, 226, 170, 0.14)";
+      ctx.fillRect(0, 0, width, height);
+    } else if (timePhase === "sore") {
+      ctx.fillStyle = "rgba(255, 175, 95, 0.16)";
+      ctx.fillRect(0, 0, width, height);
+    } else if (timePhase === "senja") {
+      ctx.fillStyle = "rgba(235, 94, 70, 0.24)";
+      ctx.fillRect(0, 0, width, height);
+    } else if (timePhase === "malam") {
+      ctx.fillStyle = "rgba(10, 22, 58, 0.42)";
+      ctx.fillRect(0, 0, width, height);
+      // Kunang-kunang / bintang kecil berkilau lembut
+      for (let i = 0; i < 12; i++) {
+        const fx = ((i * 131 + Math.sin(time * 0.7 + i) * 35) % width + width) % width;
+        const fy = 28 + ((i * 47) % Math.max(60, surfaceY - 10));
+        ctx.fillStyle = `rgba(255, 248, 175, ${0.35 + Math.abs(Math.sin(time * 2.5 + i)) * 0.6})`;
+        ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (timePhase === "tengah_malam") {
+      ctx.fillStyle = "rgba(4, 10, 32, 0.6)";
+      ctx.fillRect(0, 0, width, height);
+      for (let i = 0; i < 18; i++) {
+        const fx = ((i * 113) % width);
+        const fy = 18 + ((i * 39) % Math.max(50, surfaceY - 24));
+        ctx.fillStyle = `rgba(255, 255, 240, ${0.3 + Math.abs(Math.sin(time * 1.8 + i * 2)) * 0.65})`;
+        ctx.fillRect(fx, fy, 2, 2);
+      }
+    }
+
+    // 2. Efek visual cuaca (10 cuaca!)
+    if (weather === "panas") {
+      ctx.fillStyle = "rgba(255, 200, 90, 0.16)";
+      ctx.fillRect(0, 0, width, height);
+    } else if (weather === "kemarau") {
+      ctx.fillStyle = "rgba(218, 165, 90, 0.14)";
+      ctx.fillRect(0, 0, width, height);
+    } else if (weather === "berawan") {
+      ctx.fillStyle = "rgba(100, 116, 139, 0.18)";
+      ctx.fillRect(0, 0, width, height);
+    } else if (weather === "berkabut") {
+      const fog = ctx.createLinearGradient(0, 0, 0, surfaceY + 80);
+      fog.addColorStop(0, "rgba(226, 238, 245, 0.45)");
+      fog.addColorStop(1, "rgba(226, 238, 245, 0.08)");
+      ctx.fillStyle = fog;
+      ctx.fillRect(0, 0, width, height);
+    } else if (weather === "berangin") {
+      ctx.fillStyle = "rgba(180, 220, 235, 0.08)";
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 10; i++) {
+        const lx = ((time * 190 + i * 160) % (width + 120)) - 60;
+        const ly = 30 + ((i * 59) % Math.max(80, surfaceY));
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx + 42, ly + 4);
+        ctx.stroke();
+      }
+    }
+
+    const isRain = ["hujan", "hujan_deras", "hujan_badai", "hujan_petir"].includes(weather);
+    if (isRain) {
+      const darkAmt = weather === "hujan" ? 0.14 : weather === "hujan_deras" ? 0.24 : 0.34;
+      ctx.fillStyle = `rgba(12, 24, 48, ${darkAmt})`;
+      ctx.fillRect(0, 0, width, height);
+
+      const count = weather === "hujan" ? 36 : weather === "hujan_deras" ? 72 : 105;
+      const slant = weather === "hujan_badai" || weather === "hujan_petir" ? 12 : 4;
+      const spd = weather === "hujan" ? 320 : 480;
+      ctx.strokeStyle = "rgba(210, 238, 255, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i = 0; i < count; i++) {
+        const rx = ((i * 73 + time * (slant * 24)) % (width + 80)) - 40;
+        const ry = ((i * 97 + time * spd) % (surfaceY + 40)) - 20;
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - slant, ry + 16);
+      }
+      ctx.stroke();
+
+      // Kilatan petir sesekali saat hujan_petir
+      if (weather === "hujan_petir" && Math.sin(time * 0.9) > 0.97) {
+        ctx.fillStyle = "rgba(255, 255, 240, 0.42)";
+        ctx.fillRect(0, 0, width, height);
+      }
+    }
+    ctx.restore();
+  }
+
   function render(ctx, width, height, state) {
-    const { time, surfaceY = 148, roadY = surfaceY - 22, sandY, mod, unlockedDecors, fishes, villagers, foods, coins, snails, bubbles, ripples, particles, floatingTexts, entrance, wallpaperMode } = state;
+    const { time, surfaceY = 148, roadY = surfaceY - 22, sandY, mod, unlockedDecors, fishes, villagers, foods, coins, snails, bubbles, ripples, particles, floatingTexts, entrance, wallpaperMode, weather = "cerah", timePhase = "siang" } = state;
     ensureScenery(width, mod.theme?.plantCount ?? 0);
     ctx.imageSmoothingEnabled = false;
 
@@ -1717,6 +1810,11 @@ window.AquariumRenderer = (function () {
     drawRipples(ctx, ripples);
     drawParticles(ctx, particles);
     drawFloatingTexts(ctx, floatingTexts);
+
+    // Overlay waktu (pagi/siang/sore/senja/malam/tengah_malam) & 10 cuaca hidup!
+    if (!wallpaperMode) {
+      drawTimeAndWeatherOverlay(ctx, width, height, surfaceY, time, weather, timePhase);
+    }
 
     // Animasi kemunculan spesial ikan Gila Kamuuu!
     drawEntranceEffect(ctx, width, height, entrance, time);
