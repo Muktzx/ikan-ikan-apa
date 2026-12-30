@@ -36,6 +36,39 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Apply Sungai Cozy fish launcher icons
+        run: |
+          python3 -c "
+          from PIL import Image, ImageDraw
+          import os
+          src = Image.open('icons/icon-512.png').convert('RGBA')
+          densities = {
+              'mipmap-mdpi': 48,
+              'mipmap-hdpi': 72,
+              'mipmap-xhdpi': 96,
+              'mipmap-xxhdpi': 144,
+              'mipmap-xxxhdpi': 192,
+          }
+          res = 'android/app/src/main/res'
+          for folder, sz in densities.items():
+              d = os.path.join(res, folder)
+              os.makedirs(d, exist_ok=True)
+              sq = src.resize((sz, sz), Image.LANCZOS)
+              sq.convert('RGB').save(os.path.join(d, 'ic_launcher.png'))
+              sq.save(os.path.join(d, 'ic_launcher_foreground.png'))
+              mask = Image.new('L', (sz, sz), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, sz - 1, sz - 1), fill=255)
+              rnd = Image.new('RGBA', (sz, sz), (0, 0, 0, 0))
+              rnd.paste(sq, (0, 0), mask)
+              rnd.save(os.path.join(d, 'ic_launcher_round.png'))
+          # Pastikan adaptive icon tidak menutupi ikan dengan latar default
+          for xml_name in ['ic_launcher.xml', 'ic_launcher_round.xml']:
+              p = os.path.join(res, 'mipmap-anydpi-v26', xml_name)
+              if os.path.exists(p):
+                  os.remove(p)
+          print('APPLIED_ANDROID_ICONS')
+          " || true
+
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
