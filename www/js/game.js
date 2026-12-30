@@ -30,6 +30,15 @@
   const toastContainer = document.getElementById("toastContainer");
   const hintToast = document.getElementById("hintToast");
   const rarityBanner = document.getElementById("rarityBanner");
+  const eventPill = document.getElementById("eventPill");
+  const minigamePrompt = document.getElementById("minigamePrompt");
+  const mgTitle = document.getElementById("mgTitle");
+  const mgDesc = document.getElementById("mgDesc");
+  const btnMgPlay = document.getElementById("btnMgPlay");
+  const btnMgSkip = document.getElementById("btnMgSkip");
+  const minigameHud = document.getElementById("minigameHud");
+  const mgHudLabel = document.getElementById("mgHudLabel");
+  const btnMgEndEarly = document.getElementById("btnMgEndEarly");
 
   let width = window.innerWidth;
   let height = window.innerHeight;
@@ -44,7 +53,45 @@
   let villagerTimer = 1.5;
   let bannerTimeout = null;
   let activeEntrance = null;
+  let miniGameTimer = 42;
+  let pendingMiniGame = null;
+  let promptTimeout = null;
+  let activeMiniGame = null; // { type: "bubble_pop"|"coin_rain", timeLeft, score, spawnTimer }
   let zenMode = false;
+
+  // Deteksi Event Dunia Nyata otomatis dari tanggal perangkat
+  function getActiveWorldEvent() {
+    const now = new Date();
+    const m = now.getMonth() + 1; // 1..12
+    const d = now.getDate();      // 1..31
+    if ((m === 1 && d >= 20) || (m === 2 && d <= 25)) {
+      return { id: "imlek", label: "🧧 Event Imlek", desc: "Bonus peluang ikan langka & Naga Samudra!", boost: { rare: 1.25, epic: 1.4, legend: 1.55, gila: 1.8 } };
+    }
+    if (m === 3 || (m === 4 && d <= 20)) {
+      return { id: "lebaran", label: "🌙 Event Ramadan & Lebaran", desc: "Bonus keberuntungan ikan langka!", boost: { rare: 1.25, epic: 1.35, legend: 1.45, gila: 1.5 } };
+    }
+    if (m === 8) {
+      return { id: "merdeka", label: "🇮🇩 Event 17 Agustus", desc: "Pesta Sungai Nusantara — bonus rarity aktif!", boost: { rare: 1.3, epic: 1.3, legend: 1.4, gila: 1.5 } };
+    }
+    if ((m === 10 && d >= 20) || (m === 11 && d <= 3)) {
+      return { id: "halloween", label: "🎃 Event Halloween", desc: "Ikan Seram Rate Gila lebih sering muncul!", boost: { rare: 1.15, epic: 1.35, legend: 1.4, gila: 2.0 } };
+    }
+    if ((m === 12 && d >= 15) || (m === 1 && d <= 5)) {
+      return { id: "natal_tahun_baru", label: "🎄✨ Event Natal & Tahun Baru", desc: "Bonus kilau akhir tahun — rarity meningkat!", boost: { rare: 1.25, epic: 1.4, legend: 1.5, gila: 1.75 } };
+    }
+    return null;
+  }
+
+  function updateEventPill() {
+    if (!eventPill) return;
+    const ev = getActiveWorldEvent();
+    if (ev && !zenMode) {
+      eventPill.textContent = `${ev.label} • Bonus Rarity!`;
+      eventPill.classList.remove("hidden");
+    } else {
+      eventPill.classList.add("hidden");
+    }
+  }
 
   let activeShopTab = "fish";
   let activeCatalogFilter = "all";
@@ -59,6 +106,7 @@
     extraFoodLevel: 0,
     goldenSunLevel: 0,
     calmCurrentLevel: 0,
+    miniGamesEnabled: true,
     unlockedDecors: [],
     discovered: {} // speciesId -> count penampakan
   };
@@ -100,12 +148,23 @@
     return cfg.tiers?.[rarityKey] || cfg.tiers?.common || { label: "Common", weight: 60, color: "#cbd5e1", rewardMult: 1 };
   }
 
-  function getTierProbability(rarityKey) {
+  function getEffectiveWeights() {
     const cfg = getRarityConfig();
-    const total = RARITY_ORDER.reduce((sum, k) => sum + Math.max(0, Number(cfg.tiers?.[k]?.weight ?? 0)), 0);
+    const ev = getActiveWorldEvent();
+    const out = {};
+    RARITY_ORDER.forEach((k) => {
+      const base = Math.max(0, Number(cfg.tiers?.[k]?.weight ?? 0));
+      const mult = ev?.boost?.[k] ?? 1;
+      out[k] = base * mult;
+    });
+    return out;
+  }
+
+  function getTierProbability(rarityKey) {
+    const wMap = getEffectiveWeights();
+    const total = RARITY_ORDER.reduce((sum, k) => sum + wMap[k], 0);
     if (total <= 0) return 0;
-    const w = Math.max(0, Number(cfg.tiers?.[rarityKey]?.weight ?? 0));
-    return (w / total) * 100;
+    return (wMap[rarityKey] / total) * 100;
   }
 
   function showRarityBanner(rarityKey, speciesName) {
@@ -134,8 +193,8 @@
 
     let chosenRarity = forceRarity;
     if (!chosenRarity) {
-      const cfg = getRarityConfig();
-      const entries = RARITY_ORDER.map((k) => [k, Math.max(0, Number(cfg.tiers?.[k]?.weight ?? 0))]);
+      const wMap = getEffectiveWeights();
+      const entries = RARITY_ORDER.map((k) => [k, wMap[k]]);
       const total = entries.reduce((sum, [, w]) => sum + w, 0);
       if (total <= 0) {
         chosenRarity = "common";
@@ -304,6 +363,7 @@
       extraFoodLevel: gameState.extraFoodLevel,
       goldenSunLevel: gameState.goldenSunLevel,
       calmCurrentLevel: gameState.calmCurrentLevel,
+      miniGamesEnabled: gameState.miniGamesEnabled !== false,
       unlockedDecors: Array.from(unlockedDecorSet),
       discovered: gameState.discovered || {},
       fishes: fishes.map((f) => f.serialize())
@@ -320,6 +380,7 @@
       gameState.extraFoodLevel = typeof saved.extraFoodLevel === "number" ? saved.extraFoodLevel : 0;
       gameState.goldenSunLevel = typeof saved.goldenSunLevel === "number" ? saved.goldenSunLevel : 0;
       gameState.calmCurrentLevel = typeof saved.calmCurrentLevel === "number" ? saved.calmCurrentLevel : 0;
+      gameState.miniGamesEnabled = saved.miniGamesEnabled !== false;
       gameState.discovered = saved.discovered && typeof saved.discovered === "object" ? saved.discovered : {};
       unlockedDecorSet = new Set(Array.isArray(saved.unlockedDecors) ? saved.unlockedDecors : []);
       fishes = (Array.isArray(saved.fishes) ? saved.fishes : []).map((f) => {
@@ -377,9 +438,74 @@
     saveProgress();
   }
 
+  function hideMiniGamePrompt() {
+    clearTimeout(promptTimeout);
+    pendingMiniGame = null;
+    minigamePrompt?.classList.add("hidden");
+  }
+
+  function offerMiniGame() {
+    if (gameState.miniGamesEnabled === false || activeMiniGame || pendingMiniGame || zenMode) return;
+    const isCoinRain = Math.random() < 0.5;
+    pendingMiniGame = isCoinRain ? "coin_rain" : "bubble_pop";
+    if (mgTitle && mgDesc) {
+      mgTitle.textContent = isCoinRain ? "🌧️ Mini-Game: Hujan Koin!" : "🫧 Mini-Game: Gelembung Emas!";
+      mgDesc.textContent = isCoinRain ? "Tangkap koin & berlian yang turun selama 10 detik!" : "Klik koin/gelembung bonus yang muncul selama 12 detik!";
+    }
+    minigamePrompt?.classList.remove("hidden");
+    clearTimeout(promptTimeout);
+    promptTimeout = setTimeout(hideMiniGamePrompt, 12000);
+  }
+
+  function startMiniGame(type) {
+    hideMiniGamePrompt();
+    if (!type) return;
+    activeMiniGame = {
+      type,
+      timeLeft: type === "coin_rain" ? 10 : 12,
+      score: 0,
+      spawnTimer: 0.25
+    };
+    minigameHud?.classList.remove("hidden");
+    AudioSys.play("epic_appear");
+    showToast(type === "coin_rain" ? "Hujan Koin dimulai!" : "Pecahkan Koin & Gelembung Emas!");
+  }
+
+  function stopMiniGame(skipped = false) {
+    if (!activeMiniGame) return;
+    const score = activeMiniGame.score;
+    activeMiniGame = null;
+    minigameHud?.classList.add("hidden");
+    miniGameTimer = rand(48, 85);
+    if (!skipped && score > 0) {
+      const bonus = score * 8;
+      gameState.coins += bonus;
+      if (score >= 8) gameState.diamonds += 2;
+      showToast(`Mini-Game selesai! Bonus +${bonus} koin${score >= 8 ? " & +2 💎" : ""}!`);
+      AudioSys.play("buy");
+      updateHud();
+      saveProgress();
+    } else if (skipped) {
+      showToast("Mini-Game dilewati.");
+    }
+  }
+
+  btnMgPlay?.addEventListener("click", () => {
+    AudioSys.unlock();
+    startMiniGame(pendingMiniGame);
+  });
+  btnMgSkip?.addEventListener("click", () => {
+    hideMiniGamePrompt();
+    miniGameTimer = rand(45, 78);
+  });
+  btnMgEndEarly?.addEventListener("click", () => stopMiniGame(true));
+
   function collectCoin(coin, source = "player") {
     if (coin.collected) return;
     coin.collected = true;
+    if (activeMiniGame && source === "player") {
+      activeMiniGame.score += 1;
+    }
     if (coin.type === "diamond") {
       gameState.diamonds += coin.value;
       floatingTexts.push(new FloatingText(coin.x, coin.y - 10, `+${coin.value} 💎`, "#8ef0ff"));
@@ -608,7 +734,37 @@
       });
     }
 
-    // Spawner ikan lewat acak berdasarkan probabilitas rarity
+    // Timer & update Mini-Game Kejutan (opsional, bisa di-skip atau dimatikan di Mod Studio)
+    if (activeMiniGame) {
+      activeMiniGame.timeLeft -= dt;
+      activeMiniGame.spawnTimer -= dt;
+      if (activeMiniGame.spawnTimer <= 0) {
+        const isRain = activeMiniGame.type === "coin_rain";
+        activeMiniGame.spawnTimer = isRain ? 0.34 : 0.65;
+        const isDia = Math.random() < (isRain ? 0.16 : 0.25);
+        coins.push(new Coin(
+          rand(48, Math.max(80, width - 48)),
+          isRain ? surfaceY + 8 : rand(surfaceY + 40, Math.max(surfaceY + 80, sandY - 60)),
+          isDia ? "diamond" : "coin",
+          isDia ? 1 : 12,
+          isRain ? 68 : 20,
+          10
+        ));
+      }
+      if (mgHudLabel) {
+        mgHudLabel.textContent = `⏱ ${Math.max(0, Math.ceil(activeMiniGame.timeLeft))}d • Skor: ${activeMiniGame.score}`;
+      }
+      if (activeMiniGame.timeLeft <= 0) {
+        stopMiniGame(false);
+      }
+    } else if (gameState.miniGamesEnabled !== false && !pendingMiniGame) {
+      miniGameTimer -= dt;
+      if (miniGameTimer <= 0) {
+        offerMiniGame();
+      }
+    }
+
+    // Spawner ikan lewat acak berdasarkan probabilitas rarity (dipengaruhi Event Dunia Nyata!)
     const rCfg = getRarityConfig();
     if (rCfg.enabled !== false) {
       visitorTimer -= dt;
@@ -788,6 +944,7 @@
     zenMode = active;
     hudTop.classList.toggle("hidden-zen", active);
     btnZenExit.classList.toggle("hidden", !active);
+    updateEventPill();
     hintToast.style.opacity = active ? "0" : "";
     if (active) {
       shopDrawer.classList.add("hidden");
@@ -1612,6 +1769,21 @@
         </div>
 
         <div class="card card-col">
+          <div class="card-title">Pengaturan Mini-Game & Event Dunia Nyata</div>
+          <div class="toggle-row" style="margin-top:6px;">
+            <span>Aktifkan Mini-Game Kejutan</span>
+            <input type="checkbox" id="toggleMiniGames" ${gameState.miniGamesEnabled !== false ? "checked" : ""} />
+          </div>
+          <div class="card-desc" style="margin-top:6px;">
+            Event aktif hari ini: <b>${getActiveWorldEvent()?.label || "Tidak ada event aktif (Normal)"}</b><br/>
+            <span style="opacity:0.8;">Jadwal otomatis: Imlek (Jan–Feb), Ramadan/Lebaran (Mar–Apr), 17 Agustus (Agt), Halloween (Okt–Nov), Natal & Tahun Baru (Des–Jan).</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-primary" id="btnTestMg">🎮 Coba Mini-Game Sekarang</button>
+          </div>
+        </div>
+
+        <div class="card card-col">
           <div class="card-title">Import Sekaligus dari Folder <code>mods/</code></div>
           <div class="card-desc">Pilih folder <code>mods/</code> dari komputermu untuk langsung memuat semua gambar ikan, background, dekorasi, item, dan suara sekaligus!</div>
           <div class="btn-row">
@@ -1642,6 +1814,22 @@
         </div>
       `;
       modBody.appendChild(box);
+
+      box.querySelector("#toggleMiniGames")?.addEventListener("change", (e) => {
+        gameState.miniGamesEnabled = e.target.checked;
+        if (!e.target.checked) {
+          hideMiniGamePrompt();
+          stopMiniGame(true);
+        }
+        saveProgress();
+        showToast(e.target.checked ? "Mini-Game kejutan diaktifkan!" : "Mini-Game kejutan dimatikan.");
+      });
+
+      box.querySelector("#btnTestMg")?.addEventListener("click", () => {
+        AudioSys.unlock();
+        modDrawer.classList.add("hidden");
+        offerMiniGame();
+      });
 
       box.querySelector("#importFolderInput").addEventListener("change", async (e) => {
         const summary = await ModLoader.importModFolder(e.target.files);
@@ -1699,5 +1887,6 @@
 
   resize();
   loadProgress();
+  updateEventPill();
   requestAnimationFrame(step);
 })();

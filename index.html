@@ -106,6 +106,27 @@
       <div class="drawer-body" id="modBody"></div>
     </aside>
 
+    <!-- Banner event dunia nyata (otomatis jika sedang tanggal event) -->
+    <div class="event-pill hidden" id="eventPill"></div>
+
+    <!-- Undangan Mini-Game Kejutan (bisa dimainkan atau di-skip!) -->
+    <div class="minigame-prompt hidden" id="minigamePrompt">
+      <div class="mg-text">
+        <strong id="mgTitle">🎮 Mini-Game!</strong>
+        <span id="mgDesc">Pecahkan gelembung emas!</span>
+      </div>
+      <div class="mg-btns">
+        <button class="btn btn-primary btn-sm" id="btnMgPlay">Main</button>
+        <button class="btn btn-sm" id="btnMgSkip">Skip</button>
+      </div>
+    </div>
+
+    <!-- Timer saat mini-game aktif -->
+    <div class="minigame-hud hidden" id="minigameHud">
+      <span id="mgHudLabel">⏱ 12d • Skor: 0</span>
+      <button class="btn btn-sm" id="btnMgEndEarly">Skip</button>
+    </div>
+
     <!-- Banner notifikasi ikan langka lewat -->
     <div class="rarity-banner hidden" id="rarityBanner"></div>
 
