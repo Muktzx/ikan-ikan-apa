@@ -1625,9 +1625,13 @@ window.AquariumRenderer = (function () {
   }
 
   function render(ctx, width, height, state) {
-    const { time, surfaceY = 148, roadY = surfaceY - 22, sandY, mod, unlockedDecors, fishes, villagers, foods, coins, snails, bubbles, ripples, particles, floatingTexts, entrance } = state;
+    const { time, surfaceY = 148, roadY = surfaceY - 22, sandY, mod, unlockedDecors, fishes, villagers, foods, coins, snails, bubbles, ripples, particles, floatingTexts, entrance, wallpaperMode } = state;
     ensureScenery(width, mod.theme?.plantCount ?? 0);
     ctx.imageSmoothingEnabled = false;
+
+    if (wallpaperMode) {
+      ctx.clearRect(0, 0, width, height);
+    }
 
     // Getaran kamera halus untuk animasi kemunculan Rate Gila!
     ctx.save();
@@ -1639,9 +1643,14 @@ window.AquariumRenderer = (function () {
 
     // Default latar desa bersih bila backgroundImage kosong (agar tidak pernah fallback ke kotak prosedural!)
     const bgSrc = mod.theme?.backgroundImage || "mods/backgrounds/desa_darat.png";
-    const bgImg = window.AquariumModLoader.loadImage(bgSrc);
+    const bgImg = wallpaperMode ? null : window.AquariumModLoader.loadImage(bgSrc);
 
-    if (bgImg) {
+    if (wallpaperMode) {
+      // Mode Wallpaper Transparan: hanya ikan, karakter desa, gelembung, tanaman & dekorasi!
+      drawVillagersOnly(ctx, roadY, villagers);
+      drawBubbles(ctx, bubbles);
+      drawPlants(ctx, width, sandY, time, mod);
+    } else if (bgImg) {
       const isPanorama = bgImg.naturalWidth / Math.max(1, bgImg.naturalHeight) > 2.5;
       if (isPanorama) {
         // 1. Air sungai dinamis di bawah panorama (100% bebas ikan statis!)

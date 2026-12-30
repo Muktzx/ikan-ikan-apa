@@ -189,18 +189,18 @@ window.AquariumEntities = (function () {
 
       // Penjatuhan koin/berlian (hanya ikan peliharaan dewasa / stage >= 1)
       if (!this.isVisitor && this.stage >= 1) {
-        const sunBonus = 1 + (ctx.goldenSunLevel || 0) * 0.16;
-        this.dropTimer -= dt * (this.stage === 2 ? 1.15 : 0.72) * sunBonus;
+        const sunBonus = 1 + (ctx.goldenSunLevel || 0) * 0.12;
+        this.dropTimer -= dt * (this.stage === 2 ? 0.72 : 0.45) * sunBonus;
         if (this.dropTimer <= 0) {
           const minInt = inter.dropIntervalMin ?? 9;
           const maxInt = Math.max(minInt + 1, inter.dropIntervalMax ?? 17);
           const baseInt = species?.dropInterval ?? rand(minInt, maxInt);
           this.dropTimer = rand(Math.max(5, baseInt * 0.75), baseInt * 1.25);
 
-          const baseDiamondChance = species?.diamondChance ?? inter.diamondChance ?? 0.18;
+          const baseDiamondChance = (species?.diamondChance ?? inter.diamondChance ?? 0.1) * 0.55;
           const isDiamond = this.stage === 2 && Math.random() < baseDiamondChance;
-          const coinBase = species?.coinValue ?? 20;
-          const value = isDiamond ? Math.max(3, Math.round(coinBase / 15)) : (this.stage === 2 ? coinBase : Math.max(8, Math.round(coinBase * 0.6)));
+          const coinBase = Math.max(4, Math.round((species?.coinValue ?? 14) * 0.55));
+          const value = isDiamond ? Math.max(1, Math.round(coinBase / 16)) : (this.stage === 2 ? coinBase : Math.max(4, Math.round(coinBase * 0.55)));
           if (onDropCoin) onDropCoin(this, isDiamond ? "diamond" : "coin", value);
         }
       }

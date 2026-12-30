@@ -157,6 +157,7 @@
     goldenSunLevel: 0,
     calmCurrentLevel: 0,
     miniGamesEnabled: true,
+    wallpaperMode: false,
     claimedEvents: [],
     unlockedDecors: [],
     discovered: {} // speciesId -> count penampakan
@@ -406,6 +407,12 @@
     }
   }
 
+  function getEffectiveFishPrice(sp) {
+    const base = sp?.price ?? 50;
+    const multMap = { common: 1.0, rare: 1.6, epic: 2.2, legend: 2.8, gila: 3.5 };
+    return Math.round(base * (multMap[sp?.rarity || "common"] || 1));
+  }
+
   function saveProgress() {
     const payload = {
       coins: gameState.coins,
@@ -415,6 +422,7 @@
       goldenSunLevel: gameState.goldenSunLevel,
       calmCurrentLevel: gameState.calmCurrentLevel,
       miniGamesEnabled: gameState.miniGamesEnabled !== false,
+      wallpaperMode: !!gameState.wallpaperMode,
       claimedEvents: Array.isArray(gameState.claimedEvents) ? gameState.claimedEvents : [],
       unlockedDecors: Array.from(unlockedDecorSet),
       discovered: gameState.discovered || {},
@@ -433,6 +441,7 @@
       gameState.goldenSunLevel = typeof saved.goldenSunLevel === "number" ? saved.goldenSunLevel : 0;
       gameState.calmCurrentLevel = typeof saved.calmCurrentLevel === "number" ? saved.calmCurrentLevel : 0;
       gameState.miniGamesEnabled = saved.miniGamesEnabled !== false;
+      gameState.wallpaperMode = !!saved.wallpaperMode;
       gameState.claimedEvents = Array.isArray(saved.claimedEvents) ? saved.claimedEvents : [];
       gameState.discovered = saved.discovered && typeof saved.discovered === "object" ? saved.discovered : {};
       unlockedDecorSet = new Set(Array.isArray(saved.unlockedDecors) ? saved.unlockedDecors : []);
@@ -531,10 +540,10 @@
     minigameHud?.classList.add("hidden");
     miniGameTimer = rand(48, 85);
     if (!skipped && score > 0) {
-      const bonus = score * 8;
+      const bonus = score * 4;
       gameState.coins += bonus;
-      if (score >= 8) gameState.diamonds += 2;
-      showToast(`Mini-Game selesai! Bonus +${bonus} koin${score >= 8 ? " & +2 💎" : ""}!`);
+      if (score >= 10) gameState.diamonds += 1;
+      showToast(`Mini-Game selesai! Bonus +${bonus} koin${score >= 10 ? " & +1 💎" : ""}!`);
       AudioSys.play("buy");
       updateHud();
       saveProgress();
@@ -668,7 +677,7 @@
               const dAmt = f.rarity === "gila" ? 12 : f.rarity === "legend" ? 5 : 2;
               coins.push(new Coin(f.x, f.y + 8, "diamond", dAmt, inter.coinFallSpeed ?? 36, inter.coinLifetime ?? 18));
             }
-            const cAmt = Math.round((sp?.coinValue ?? 20) * mult);
+            const cAmt = Math.max(5, Math.round((sp?.coinValue ?? 14) * mult * 0.5));
             coins.push(new Coin(f.x + 8, f.y + 10, "coin", cAmt, inter.coinFallSpeed ?? 36, inter.coinLifetime ?? 18));
             const textLabel = isNewDiscovery
               ? `📖 BARU! ${sp?.name || "Ikan"}!`
@@ -923,7 +932,8 @@
       ripples,
       particles,
       floatingTexts,
-      entrance: activeEntrance
+      entrance: activeEntrance,
+      wallpaperMode: !!gameState.wallpaperMode
     });
 
     // Auto-save berkala setiap 8 detik
@@ -1048,7 +1058,8 @@
       (mod.fishSpecies || []).forEach((sp) => {
         const card = document.createElement("div");
         card.className = "card";
-        const canBuy = gameState.coins >= (sp.price ?? 0);
+        const price = getEffectiveFishPrice(sp);
+        const canBuy = gameState.coins >= price;
         const rKey = sp.rarity || "common";
         const rInfo = getTierInfo(rKey);
         card.innerHTML = `
@@ -1060,12 +1071,11 @@
               ${sp.image ? '<span class="badge">Mod</span>' : ""}
             </div>
             <div class="card-desc">${sp.description || "Penghuni baru akuarium."}</div>
-            <div class="card-desc" style="color:#ffd45c;">Koin: ${sp.coinValue ?? 20} • Berlian: ${Math.round((sp.diamondChance ?? 0.15) * 100)}%</div>
+            <div class="card-desc" style="color:#ffd45c;">Koin: ${Math.max(4, Math.round((sp.coinValue ?? 14) * 0.55))} • Berlian: ${Math.round((sp.diamondChance ?? 0.1) * 55)}%</div>
           </div>
-          <button class="btn btn-primary" ${canBuy ? "" : "disabled"}>🪙 ${sp.price ?? 0}</button>
+          <button class="btn btn-primary" ${canBuy ? "" : "disabled"}>🪙 ${price}</button>
         `;
         card.querySelector("button").addEventListener("click", () => {
-          const price = sp.price ?? 0;
           if (gameState.coins < price) return;
           gameState.coins -= price;
           spawnFish(sp.id);
@@ -1844,8 +1854,13 @@
         </div>
 
         <div class="card card-col">
-          <div class="card-title">Pengaturan Mini-Game & Event Dunia Nyata</div>
+          <div class="card-title">Mode Wallpaper & Mini-Game</div>
           <div class="toggle-row" style="margin-top:6px;">
+            <span>🖼️ Mainkan di Wallpaper (Latar Transparan)</span>
+            <input type="checkbox" id="toggleWallpaper" ${gameState.wallpaperMode ? "checked" : ""} />
+          </div>
+          <div class="card-desc" style="margin-top:4px;">Menyembunyikan latar desa/sungai sehingga hanya ikan, karakter desa, gelembung, & dekorasi yang tampil. (Untuk mengambang di atas aplikasi lain di Android, diperlukan fitur Native Overlay terpisah.)</div>
+          <div class="toggle-row" style="margin-top:8px;">
             <span>Aktifkan Mini-Game Kejutan</span>
             <input type="checkbox" id="toggleMiniGames" ${gameState.miniGamesEnabled !== false ? "checked" : ""} />
           </div>
@@ -1889,6 +1904,13 @@
         </div>
       `;
       modBody.appendChild(box);
+
+      box.querySelector("#toggleWallpaper")?.addEventListener("change", (e) => {
+        gameState.wallpaperMode = e.target.checked;
+        document.body.style.background = gameState.wallpaperMode ? "transparent" : "#0b3d5c";
+        saveProgress();
+        showToast(e.target.checked ? "Mode Wallpaper (Latar Transparan) aktif!" : "Mode Sungai Normal aktif!");
+      });
 
       box.querySelector("#toggleMiniGames")?.addEventListener("change", (e) => {
         gameState.miniGamesEnabled = e.target.checked;

@@ -68,9 +68,9 @@ window.AQUARIUM_MOD = {
     coinFallSpeed: 36,
     fishSpeedMultiplier: 1.0,
     fishSeekRadius: 340,
-    dropIntervalMin: 9,
-    dropIntervalMax: 17,
-    diamondChance: 0.18,
+    dropIntervalMin: 18,
+    dropIntervalMax: 32,
+    diamondChance: 0.1,
     snailSpeed: 28,
     snailAutoCollectRadius: 58,
     rippleEnabled: true,
@@ -112,38 +112,38 @@ window.AQUARIUM_MOD = {
     tiers: {
       common: {
         label: "Common",
-        weight: 68,
+        weight: 72,
         color: "#cbd5e1",
         glow: "",
         rewardMult: 1
       },
       rare: {
         label: "Rare",
-        weight: 23,
+        weight: 21,
         color: "#4cc9f0",
         glow: "rgba(76, 201, 240, 0.45)",
-        rewardMult: 2
+        rewardMult: 1.5
       },
       epic: {
         label: "Epic",
-        weight: 6.5,
+        weight: 5,
         color: "#c77dff",
         glow: "rgba(199, 125, 255, 0.52)",
-        rewardMult: 4
+        rewardMult: 2.5
       },
       legend: {
         label: "Legendary",
-        weight: 2.2,
+        weight: 1.7,
         color: "#ffd166",
         glow: "rgba(255, 209, 102, 0.62)",
-        rewardMult: 8
+        rewardMult: 5
       },
       gila: {
         label: "Gila Kamuuu",
         weight: 0.3,
         color: "#ff4d94",
         glow: "rgba(255, 77, 148, 0.78)",
-        rewardMult: 22
+        rewardMult: 12
       }
     }
   },
