@@ -1024,6 +1024,29 @@ window.AquariumRenderer = (function () {
     ctx.save();
     ctx.translate(fish.x, fish.y);
 
+    // Aura mutasi (Emas / Shiny)
+    if (fish.mutation) {
+      ctx.save();
+      const mPulse = 1 + Math.sin(time * 5.2 + fish.swimPhase * 0.4) * 0.16;
+      const mR = size * 0.96 * mPulse;
+      const mg = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, mR);
+      if (fish.mutation === "shiny") {
+        const hue = (time * 240) % 360;
+        mg.addColorStop(0, `hsla(${hue}, 100%, 75%, 0.62)`);
+        mg.addColorStop(0.55, `hsla(${(hue + 140) % 360}, 100%, 66%, 0.34)`);
+        mg.addColorStop(1, "rgba(255,255,255,0)");
+      } else {
+        mg.addColorStop(0, "rgba(253, 224, 71, 0.58)");
+        mg.addColorStop(0.6, "rgba(245, 158, 11, 0.25)");
+        mg.addColorStop(1, "rgba(255,255,255,0)");
+      }
+      ctx.fillStyle = mg;
+      ctx.beginPath();
+      ctx.arc(0, 0, mR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Aura rarity (Rare / Epic / Legend / Gila Kamuuu)
     if (rarity !== "common") {
       ctx.save();
@@ -1077,6 +1100,20 @@ window.AquariumRenderer = (function () {
 
     ctx.restore();
 
+    // Label kecil untuk mutasi (Emas / Shiny)
+    if (fish.mutation) {
+      ctx.save();
+      ctx.font = "800 10px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      const mLabel = fish.mutation === "shiny" ? "✨ SHINY" : "🌟 EMAS";
+      const labelY = fish.y - size * 0.72 - (fish.isVisitor && (rarity === "epic" || rarity === "legend" || rarity === "gila") ? 13 : 0);
+      ctx.fillStyle = "rgba(5, 20, 32, 0.72)";
+      ctx.fillText(mLabel, fish.x + 1, labelY + 1);
+      ctx.fillStyle = fish.mutation === "shiny" ? `hsl(${(time * 220) % 360}, 100%, 78%)` : "#fde047";
+      ctx.fillText(mLabel, fish.x, labelY);
+      ctx.restore();
+    }
+
     // Label kecil di atas pengunjung langka (Epic / Legend / Gila Kamuuu)
     if (fish.isVisitor && (rarity === "epic" || rarity === "legend" || rarity === "gila")) {
       ctx.save();
@@ -1126,7 +1163,25 @@ window.AquariumRenderer = (function () {
       return;
     }
 
-    if (coin.type === "diamond") {
+    if (coin.type === "lightning") {
+      const pulse = 1 + Math.sin(time * 8 + coin.phase) * 0.14;
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = "rgba(250, 204, 21, 0.34)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = "16px 'Segoe UI Emoji', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("⚡", 0, 1);
+    } else if (coin.type === "diamond") {
       const pulse = 1 + Math.sin(time * 5 + coin.phase) * 0.08;
       ctx.scale(pulse, pulse);
       // Halo

@@ -8,14 +8,36 @@
   const Storage = window.AquariumStorage;
   const AudioSys = window.AquariumAudio;
   const Renderer = window.AquariumRenderer;
+  const HouseSys = window.AquariumHouse;
 
   const canvas = document.getElementById("aquariumCanvas");
   const ctx = canvas.getContext("2d");
 
   const coinsEl = document.getElementById("coinsValue");
   const diamondsEl = document.getElementById("diamondsValue");
+  const rupiahEl = document.getElementById("rupiahValue");
+  const houseRupiahEl = document.getElementById("houseRupiahValue");
   const fishCountEl = document.getElementById("fishCountValue");
+  const rebirthPill = document.getElementById("rebirthPill");
+  const rebirthValueEl = document.getElementById("rebirthValue");
   const hudTop = document.getElementById("hudTop");
+  const btnHouse = document.getElementById("btnHouse");
+  const btnCloseHouse = document.getElementById("btnCloseHouse");
+  const housePage = document.getElementById("housePage");
+  const houseDrawer = document.getElementById("houseDrawer");
+  const houseBody = document.getElementById("houseBody");
+  const villageCanvas = document.getElementById("villageCanvas");
+  const villageCtx = villageCanvas ? villageCanvas.getContext("2d") : null;
+  const btnVillageManage = document.getElementById("btnVillageManage");
+  const btnVillageCollectKos = document.getElementById("btnVillageCollectKos");
+  const villageKosBtnLabel = document.getElementById("villageKosBtnLabel");
+  const houseKosRateEl = document.getElementById("houseKosRateValue");
+  const houseComfortEl = document.getElementById("houseComfortValue");
+  const villageHintToast = document.getElementById("villageHintToast");
+  const btnQuests = document.getElementById("btnQuests");
+  const questBtnLabel = document.getElementById("questBtnLabel");
+  const questDrawer = document.getElementById("questDrawer");
+  const questBody = document.getElementById("questBody");
   const btnCatalog = document.getElementById("btnCatalog");
   const catalogCountLabel = document.getElementById("catalogCountLabel");
   const btnShop = document.getElementById("btnShop");
@@ -143,20 +165,20 @@
     }
   }
 
-  // Kalender 12 Event Bulanan Non-Stop Sepanjang Tahun + Hadiah Eksklusif!
+  // Kalender 12 Event Bulanan Non-Stop Sepanjang Tahun + Hadiah Eksklusif (Seimbang & Susah!)
   const MONTHLY_EVENTS = {
-    1:  { id: "jan_hujan",    label: "🎆 Tahun Baru & Musim Hujan",   desc: "Bonus ikan langka pembuka tahun!",               rewardCoins: 250, rewardDiamonds: 5,  decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.4,  gila: 1.45 } },
-    2:  { id: "feb_imlek",    label: "🧧 Imlek & Cap Go Meh",         desc: "Naga Samudra & Arwana lebih sering lewat!",      rewardCoins: 300, rewardDiamonds: 8,  decorId: "lentera_jawa",    boost: { rare: 1.25, epic: 1.4,  legend: 1.55, gila: 1.85 } },
-    3:  { id: "mar_ramadan",  label: "🌙 Ramadan & Nyepi",            desc: "Suasana sungai tenang & bonus keberuntungan!",   rewardCoins: 280, rewardDiamonds: 6,  decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.45, gila: 1.5 } },
-    4:  { id: "apr_lebaran",  label: "✨ Lebaran & Hari Kartini",      desc: "Bonus raya penuh berkah di Sungai Cozy!",        rewardCoins: 350, rewardDiamonds: 10, decorId: "peti_harta",      boost: { rare: 1.3,  epic: 1.4,  legend: 1.5,  gila: 1.6 } },
-    5:  { id: "mei_waisak",   label: "🪷 Waisak & Festival Lampion",  desc: "Lampion bercahaya & bonus Teratai Ajaib!",       rewardCoins: 260, rewardDiamonds: 7,  decorId: "teratai_cahaya",  boost: { rare: 1.25, epic: 1.35, legend: 1.45, gila: 1.5 } },
-    6:  { id: "jun_panas",    label: "☀️ Liburan Musim Panas",        desc: "Air jernih berkilau, ikan aktif berenang!",      rewardCoins: 250, rewardDiamonds: 6,  decorId: "",                boost: { rare: 1.3,  epic: 1.3,  legend: 1.35, gila: 1.4 } },
-    7:  { id: "jul_sungai",   label: "🎋 Festival Sungai & Layangan", desc: "Perayaan desa tepi sungai penuh koin!",          rewardCoins: 270, rewardDiamonds: 7,  decorId: "jangkar_kuno",    boost: { rare: 1.25, epic: 1.4,  legend: 1.45, gila: 1.5 } },
-    8:  { id: "agt_merdeka",  label: "🇮🇩 Kemerdekaan 17 Agustus",     desc: "Pesta Sungai Nusantara — bonus rarity besar!",   rewardCoins: 400, rewardDiamonds: 12, decorId: "",                boost: { rare: 1.3,  epic: 1.4,  legend: 1.5,  gila: 1.75 } },
-    9:  { id: "sep_panen",    label: "🌾 Panen Raya Nusantara",       desc: "Panen koin & ikan berkualitas tinggi!",          rewardCoins: 260, rewardDiamonds: 7,  decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.4,  gila: 1.5 } },
-    10: { id: "okt_halloween",label: "🎃 Halloween & Malam Misteri",  desc: "Ikan Seram Rate Gila 2x lebih sering muncul!",   rewardCoins: 350, rewardDiamonds: 10, decorId: "kristal_ajaib",   boost: { rare: 1.15, epic: 1.35, legend: 1.45, gila: 2.0 } },
-    11: { id: "nov_pahlawan", label: "⚔️ Hari Pahlawan & Hujan Deras",desc: "Arus deras membawa ikan Legendary lewat!",       rewardCoins: 300, rewardDiamonds: 8,  decorId: "",                boost: { rare: 1.25, epic: 1.4,  legend: 1.55, gila: 1.6 } },
-    12: { id: "des_natal",    label: "🎄✨ Natal & Pesta Akhir Tahun", desc: "Bonus kilau akhir tahun & hadiah terbesar!",     rewardCoins: 450, rewardDiamonds: 15, decorId: "kristal_ajaib",   boost: { rare: 1.3,  epic: 1.45, legend: 1.6,  gila: 1.9 } }
+    1:  { id: "jan_hujan",    label: "🎆 Tahun Baru & Musim Hujan",   desc: "Bonus ikan langka pembuka tahun!",               rewardCoins: 45, rewardDiamonds: 1, decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.4,  gila: 1.45 } },
+    2:  { id: "feb_imlek",    label: "🧧 Imlek & Cap Go Meh",         desc: "Naga Samudra & Arwana lebih sering lewat!",      rewardCoins: 60, rewardDiamonds: 2, decorId: "lentera_jawa",    boost: { rare: 1.25, epic: 1.4,  legend: 1.55, gila: 1.85 } },
+    3:  { id: "mar_ramadan",  label: "🌙 Ramadan & Nyepi",            desc: "Suasana sungai tenang & bonus keberuntungan!",   rewardCoins: 50, rewardDiamonds: 1, decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.45, gila: 1.5 } },
+    4:  { id: "apr_lebaran",  label: "✨ Lebaran & Hari Kartini",      desc: "Bonus raya penuh berkah di Sungai Cozy!",        rewardCoins: 75, rewardDiamonds: 2, decorId: "peti_harta",      boost: { rare: 1.3,  epic: 1.4,  legend: 1.5,  gila: 1.6 } },
+    5:  { id: "mei_waisak",   label: "🪷 Waisak & Festival Lampion",  desc: "Lampion bercahaya & bonus Teratai Ajaib!",       rewardCoins: 50, rewardDiamonds: 1, decorId: "teratai_cahaya",  boost: { rare: 1.25, epic: 1.35, legend: 1.45, gila: 1.5 } },
+    6:  { id: "jun_panas",    label: "☀️ Liburan Musim Panas",        desc: "Air jernih berkilau, ikan aktif berenang!",      rewardCoins: 45, rewardDiamonds: 1, decorId: "",                boost: { rare: 1.3,  epic: 1.3,  legend: 1.35, gila: 1.4 } },
+    7:  { id: "jul_sungai",   label: "🎋 Festival Sungai & Layangan", desc: "Perayaan desa tepi sungai penuh koin!",          rewardCoins: 55, rewardDiamonds: 1, decorId: "jangkar_kuno",    boost: { rare: 1.25, epic: 1.4,  legend: 1.45, gila: 1.5 } },
+    8:  { id: "agt_merdeka",  label: "🇮🇩 Kemerdekaan 17 Agustus",     desc: "Pesta Sungai Nusantara — bonus rarity besar!",   rewardCoins: 80, rewardDiamonds: 2, decorId: "",                boost: { rare: 1.3,  epic: 1.4,  legend: 1.5,  gila: 1.75 } },
+    9:  { id: "sep_panen",    label: "🌾 Panen Raya Nusantara",       desc: "Panen koin & ikan berkualitas tinggi!",          rewardCoins: 50, rewardDiamonds: 1, decorId: "",                boost: { rare: 1.25, epic: 1.35, legend: 1.4,  gila: 1.5 } },
+    10: { id: "okt_halloween",label: "🎃 Halloween & Malam Misteri",  desc: "Ikan Seram Rate Gila 2x lebih sering muncul!",   rewardCoins: 70, rewardDiamonds: 2, decorId: "kristal_ajaib",   boost: { rare: 1.15, epic: 1.35, legend: 1.45, gila: 2.0 } },
+    11: { id: "nov_pahlawan", label: "⚔️ Hari Pahlawan & Hujan Deras",desc: "Arus deras membawa ikan Legendary lewat!",       rewardCoins: 60, rewardDiamonds: 1, decorId: "",                boost: { rare: 1.25, epic: 1.4,  legend: 1.55, gila: 1.6 } },
+    12: { id: "des_natal",    label: "🎄✨ Natal & Pesta Akhir Tahun", desc: "Bonus kilau akhir tahun & hadiah terbesar!",     rewardCoins: 90, rewardDiamonds: 3, decorId: "kristal_ajaib",   boost: { rare: 1.3,  epic: 1.45, legend: 1.6,  gila: 1.9 } }
   };
 
   function getActiveWorldEvent() {
@@ -230,12 +252,68 @@
   let activeShopTab = "fish";
   let activeCatalogFilter = "all";
   let activeModTab = "fish";
+  let activeQuestTab = "daily";
+  let stormBubbleTimer = 18;
+  let heatGiftTimer = 28;
 
   // State permainan
   let mod = await ModLoader.init();
+  function defaultSkills() {
+    return { magnet: 0, magicFood: 0, mythLuck: 0, fastSnail: 0 };
+  }
+
+  function defaultStats() {
+    return {
+      totalCoins: 0,
+      totalDiamonds: 0,
+      totalRupiah: 0,
+      totalFishSold: 0,
+      totalFeeds: 0,
+      totalRareClicked: 0,
+      totalGilaCaught: 0,
+      rarestFishName: "—",
+      fastestRebirthSec: null,
+      runStartTime: Date.now()
+    };
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  const DAILY_QUESTS = [
+    { id: "dq_feed", label: "Beri makan ikan 15×", key: "feed", target: 15, rewardCoins: 25, rewardDiamonds: 0 },
+    { id: "dq_rare", label: "Klik 3 ikan lewat Rare+", key: "rareClick", target: 3, rewardCoins: 40, rewardDiamonds: 1 },
+    { id: "dq_coin", label: "Kumpulkan 50 koin", key: "coins", target: 50, rewardCoins: 35, rewardDiamonds: 1 },
+    { id: "dq_sell", label: "Jual 1 ikan untuk Rupiah", key: "sell", target: 1, rewardCoins: 20, rewardDiamonds: 0 }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: "ach_feed50", label: "Pecinta Ikan (Beri makan 50×)", check: (s) => (s.stats?.totalFeeds || 0) >= 50, rewardCoins: 45, rewardDiamonds: 1 },
+    { id: "ach_sell5", label: "Pedagang Sungai (Jual 5 ikan)", check: (s) => (s.stats?.totalFishSold || 0) >= 5, rewardCoins: 60, rewardDiamonds: 1 },
+    { id: "ach_coin1k", label: "Kolektor Koin (Total 1.000 koin)", check: (s) => (s.stats?.totalCoins || 0) >= 1000, rewardCoins: 100, rewardDiamonds: 2 },
+    { id: "ach_rb1", label: "Terlahir Kembali (Rebirth #1)", check: (s) => (s.rebirthCount || 0) >= 1, rewardCoins: 150, rewardDiamonds: 3 },
+    { id: "ach_gila1", label: "Pemburu Mitos (Klik 1 Gila Kamuuu)", check: (s) => (s.stats?.totalGilaCaught || 0) >= 1, rewardCoins: 120, rewardDiamonds: 3 },
+    { id: "ach_rp100k", label: "Juragan Muda (Total Rp 100.000)", check: (s) => (s.stats?.totalRupiah || 0) >= 100000, rewardCoins: 80, rewardDiamonds: 2 },
+    { id: "ach_kos1", label: "Juragan Kos (Bangun Kos pertama)", check: (s) => (s.house?.kosBuildingLevel || 0) >= 1, rewardCoins: 90, rewardDiamonds: 2 }
+  ];
+
+  const SKILL_DEFS = [
+    { key: "magnet", name: "Jaring Magnet", icon: "🧲", desc: "Radius ambil/hover koin +20px per level", max: 5 },
+    { key: "magicFood", name: "Pelet Ajaib", icon: "✨", desc: "Pertumbuhan ikan +1 progres/pelet per level", max: 4 },
+    { key: "mythLuck", name: "Daya Tarik Mitos", icon: "🍀", desc: "Peluang Legend/Gila & Mutasi +25% per level", max: 5 },
+    { key: "fastSnail", name: "Siput Kilat", icon: "⚡", desc: "Kecepatan & jangkauan siput +35% per level", max: 5 }
+  ];
+
   let gameState = {
-    coins: 150,
+    coins: 25,
     diamonds: 0,
+    rupiah: 0,
+    rebirthCount: 0,
+    soulPoints: 0,
+    skills: defaultSkills(),
+    tankCapacityLevel: 0,
     snailsOwned: 0,
     extraFoodLevel: 0,
     goldenSunLevel: 0,
@@ -246,8 +324,167 @@
     timeOverride: "auto",
     claimedEvents: [],
     unlockedDecors: [],
-    discovered: {} // speciesId -> count penampakan
+    discovered: {}, // speciesId -> count penampakan
+    dailyDate: getTodayKey(),
+    dailyProgress: { feed: 0, rareClick: 0, coins: 0, sell: 0 },
+    dailyClaimed: [],
+    claimedAchievements: [],
+    stats: defaultStats(),
+    house: HouseSys.defaultHouseState(),
+    lastSaveTime: Date.now()
   };
+
+  function ensureDailyQuests() {
+    const today = getTodayKey();
+    if (gameState.dailyDate !== today) {
+      gameState.dailyDate = today;
+      gameState.dailyProgress = { feed: 0, rareClick: 0, coins: 0, sell: 0 };
+      gameState.dailyClaimed = [];
+    }
+    if (!gameState.dailyProgress) gameState.dailyProgress = { feed: 0, rareClick: 0, coins: 0, sell: 0 };
+    if (!Array.isArray(gameState.dailyClaimed)) gameState.dailyClaimed = [];
+    if (!Array.isArray(gameState.claimedAchievements)) gameState.claimedAchievements = [];
+    if (!gameState.stats) gameState.stats = defaultStats();
+    if (!gameState.skills) gameState.skills = defaultSkills();
+    HouseSys.ensureHouseState(gameState);
+  }
+
+  function getTankCapacity() {
+    return 8 + (gameState.tankCapacityLevel || 0) * 4;
+  }
+
+  function rollMutation() {
+    const mythLv = gameState.skills?.mythLuck || 0;
+    const luckBoost = getRebirthLuckMult() * (1 + mythLv * 0.25);
+    const shinyChance = Math.min(0.12, 0.01 * luckBoost);
+    const goldChance = Math.min(0.22, 0.025 * luckBoost);
+    const r = Math.random();
+    if (r < shinyChance) return "shiny";
+    if (r < shinyChance + goldChance) return "gold";
+    return null;
+  }
+
+  function getFishSellValue(fish, sp) {
+    const rMap = { common: 1, rare: 2.5, epic: 6, legend: 16, gila: 45 };
+    const rMult = rMap[sp?.rarity || fish?.rarity || "common"] || 1;
+    const stageMult = fish.stage === 2 ? 1.8 : (fish.stage === 1 ? 1.15 : 0.65);
+    const mutMult = fish.mutation === "shiny" ? 3.5 : (fish.mutation === "gold" ? 2.2 : 1);
+    const basePrice = sp?.price ?? 50;
+    const rupiah = Math.max(5000, Math.round(basePrice * 220 * rMult * stageMult * mutMult));
+    const coins = Math.max(3, Math.round(basePrice * 0.28 * stageMult * (fish.mutation ? 1.6 : 1)));
+    return { rupiah, coins };
+  }
+
+  function countClaimableQuests() {
+    ensureDailyQuests();
+    let n = 0;
+    DAILY_QUESTS.forEach((q) => {
+      if (!gameState.dailyClaimed.includes(q.id) && (gameState.dailyProgress[q.key] || 0) >= q.target) n += 1;
+    });
+    ACHIEVEMENTS.forEach((a) => {
+      if (!gameState.claimedAchievements.includes(a.id) && a.check(gameState)) n += 1;
+    });
+    return n;
+  }
+
+  // ==================== SISTEM KELAHIRAN KEMBALI (REBIRTH) ====================
+  function getRebirthCoinMult() {
+    const rb = Math.max(0, gameState.rebirthCount || 0);
+    return Number((1 + rb * 0.75).toFixed(2));
+  }
+
+  function getRebirthDropSpeedMult() {
+    const rb = Math.max(0, gameState.rebirthCount || 0);
+    return Math.min(3.0, Number((1 + rb * 0.15).toFixed(2)));
+  }
+
+  function getRebirthLuckMult() {
+    const rb = Math.max(0, gameState.rebirthCount || 0);
+    return Math.min(3.0, Number((1 + rb * 0.12).toFixed(2)));
+  }
+
+  function getRebirthRequirement() {
+    const rb = Math.max(0, gameState.rebirthCount || 0);
+    return {
+      coins: Math.round(2500 * Math.pow(2.4, rb)),
+      diamonds: 5 + rb * 5
+    };
+  }
+
+  function canPerformRebirth() {
+    const req = getRebirthRequirement();
+    return gameState.coins >= req.coins && gameState.diamonds >= req.diamonds;
+  }
+
+  function spawnStarterFish() {
+    const spriteIds = ["gupi_kuning", "tetra_neon", "koki_oranye"];
+    const defaults = spriteIds
+      .map((id) => (mod.fishSpecies || []).find((s) => s.id === id))
+      .filter(Boolean);
+    const chosen = defaults.length > 0 ? defaults : (mod.fishSpecies || []).slice(0, 3);
+    chosen.forEach((sp, i) => {
+      const fish = new Fish({
+        speciesId: sp.id,
+        x: width * (0.24 + i * 0.26),
+        y: surfaceY + 75 + (i % 2) * 65,
+        foodsEaten: 0
+      }, sp);
+      fish.stage = fish.computeStage(sp);
+      fishes.push(fish);
+    });
+  }
+
+  function performRebirth() {
+    const req = getRebirthRequirement();
+    if (!canPerformRebirth()) {
+      showToast(`Belum cukup! Butuh ${req.coins.toLocaleString("id-ID")} 🪙 & ${req.diamonds} 💎.`);
+      return;
+    }
+    const nextRb = (gameState.rebirthCount || 0) + 1;
+    const confirmed = confirm(
+      `🔄 Lakukan Kelahiran Kembali ke #${nextRb}?\n\n` +
+      `Direset: Koin (→ 25), Berlian (→ 0), Ikan (→ 3 ikan kecil), dan semua Upgrade.\n` +
+      `Disimpan: Katalog, Dekorasi, Rumah & Kos (Rupiah), Pohon Bakat & Statistik.\n\n` +
+      `Bonus Permanen Baru:\n` +
+      `• +1 Poin Arwah Sungai (Skill Tree!)\n` +
+      `• Koin x${(1 + nextRb * 0.75).toFixed(2)}\n` +
+      `• Kecepatan Drop +${Math.min(200, nextRb * 15)}%\n` +
+      `• Keberuntungan Ikan Langka +${Math.min(200, nextRb * 12)}%`
+    );
+    if (!confirmed) return;
+
+    const runSec = Math.max(1, Math.round((Date.now() - (gameState.stats?.runStartTime || Date.now())) / 1000));
+    if (!gameState.stats) gameState.stats = defaultStats();
+    if (gameState.stats.fastestRebirthSec === null || runSec < gameState.stats.fastestRebirthSec) {
+      gameState.stats.fastestRebirthSec = runSec;
+    }
+    gameState.stats.runStartTime = Date.now();
+
+    gameState.rebirthCount = nextRb;
+    gameState.soulPoints = (gameState.soulPoints || 0) + 1;
+    gameState.coins = 25;
+    gameState.diamonds = 0;
+    gameState.snailsOwned = 0;
+    gameState.extraFoodLevel = 0;
+    gameState.goldenSunLevel = 0;
+    gameState.calmCurrentLevel = 0;
+    fishes = [];
+    coins = [];
+    foods = [];
+    snails = [];
+    spawnStarterFish();
+    syncSnails();
+
+    AudioSys.play("gila_appear");
+    for (let i = 0; i < 36; i++) {
+      particles.push(new Particle(width * 0.5, height * 0.45, "sparkle", `hsl(${Math.random() * 360},100%,72%)`));
+    }
+    floatingTexts.push(new FloatingText(width * 0.5, height * 0.4, `🔄 KELAHIRAN KEMBALI #${nextRb}! +1✨`, "#f0abfc"));
+    showToast(`🔄 Kelahiran Kembali #${nextRb} berhasil! +1 Poin Arwah Sungai & koin x${getRebirthCoinMult()}!`);
+    updateHud();
+    saveProgress();
+    renderShop();
+  }
   let unlockedDecorSet = new Set();
 
   let fishes = [];
@@ -289,11 +526,15 @@
   function getEffectiveWeights() {
     const cfg = getRarityConfig();
     const ev = getActiveWorldEvent();
+    const rbLuck = getRebirthLuckMult();
+    const mythLv = gameState.skills?.mythLuck || 0;
     const out = {};
     RARITY_ORDER.forEach((k) => {
       const base = Math.max(0, Number(cfg.tiers?.[k]?.weight ?? 0));
-      const mult = ev?.boost?.[k] ?? 1;
-      out[k] = base * mult;
+      const evMult = ev?.boost?.[k] ?? 1;
+      const luckMult = k === "common" ? 1 : rbLuck;
+      const mythBoost = (k === "legend" || k === "gila") ? (1 + mythLv * 0.25) : 1;
+      out[k] = base * evMult * luckMult * mythBoost;
     });
     return out;
   }
@@ -399,7 +640,8 @@
       foodsEaten: rarity === "legend" || rarity === "gila" ? (sp.foodNeededLarge ?? 5) : (sp.foodNeededMedium ?? 2),
       isVisitor: true,
       passDir,
-      rarity
+      rarity,
+      mutation: rollMutation()
     }, sp);
     visitor.facingRight = fromLeft;
     visitor.vx = passDir * (sp.speed ?? 56) * 0.9;
@@ -488,6 +730,13 @@
     canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     Renderer.initScenery(width, mod.theme?.plantCount ?? 14);
+    if (villageCanvas && villageCtx) {
+      villageCanvas.width = Math.floor(width * dpr);
+      villageCanvas.height = Math.floor(height * dpr);
+      villageCanvas.style.width = `${width}px`;
+      villageCanvas.style.height = `${height}px`;
+      villageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
   }
 
   function showToast(msg) {
@@ -501,7 +750,35 @@
   function updateHud() {
     coinsEl.textContent = Math.floor(gameState.coins).toLocaleString("id-ID");
     diamondsEl.textContent = Math.floor(gameState.diamonds).toLocaleString("id-ID");
-    fishCountEl.textContent = String(fishes.length);
+    if (rupiahEl) rupiahEl.textContent = HouseSys.formatRp(gameState.rupiah || 0);
+    if (houseRupiahEl) houseRupiahEl.textContent = HouseSys.formatRp(gameState.rupiah || 0);
+    if (houseKosRateEl) {
+      const ki = HouseSys.getCurrentKosInfo(gameState);
+      houseKosRateEl.textContent = `${HouseSys.formatRp(ki.incomePerMin)}/mnt`;
+    }
+    if (houseComfortEl) {
+      houseComfortEl.textContent = String(HouseSys.getComfortScore(gameState));
+    }
+    if (villageKosBtnLabel) {
+      const bank = Math.floor(gameState.house?.kosBank || 0);
+      villageKosBtnLabel.textContent = bank >= 100 ? `Ambil ${HouseSys.formatRp(bank)}` : "Kas Kos";
+    }
+    fishCountEl.textContent = `${fishes.length}/${getTankCapacity()}`;
+    if (rebirthValueEl) {
+      const rb = gameState.rebirthCount || 0;
+      rebirthValueEl.textContent = `Rb.${rb}`;
+    }
+    if (rebirthPill) {
+      const ready = canPerformRebirth();
+      rebirthPill.classList.toggle("ready", ready);
+      rebirthPill.title = ready
+        ? "Kelahiran Kembali SIAP! Klik untuk Rebirth sekarang!"
+        : `Kelahiran Kembali #${(gameState.rebirthCount || 0) + 1} — Bonus koin x${getRebirthCoinMult()}`;
+    }
+    if (questBtnLabel) {
+      const c = countClaimableQuests();
+      questBtnLabel.textContent = c > 0 ? `Misi (${c})` : "Misi";
+    }
     btnSound.textContent = AudioSys.isEnabled() ? "🔊" : "🔇";
     if (catalogCountLabel) {
       const total = (mod.fishSpecies || []).length;
@@ -512,14 +789,20 @@
 
   function getEffectiveFishPrice(sp) {
     const base = sp?.price ?? 50;
-    const multMap = { common: 1.0, rare: 1.6, epic: 2.2, legend: 2.8, gila: 3.5 };
-    return Math.round(base * (multMap[sp?.rarity || "common"] || 1));
+    const multMap = { common: 2.0, rare: 3.2, epic: 4.5, legend: 6.0, gila: 8.0 };
+    return Math.round(base * (multMap[sp?.rarity || "common"] || 2.0));
   }
 
   function saveProgress() {
+    gameState.lastSaveTime = Date.now();
     const payload = {
       coins: gameState.coins,
       diamonds: gameState.diamonds,
+      rupiah: gameState.rupiah || 0,
+      rebirthCount: gameState.rebirthCount || 0,
+      soulPoints: gameState.soulPoints || 0,
+      skills: gameState.skills || defaultSkills(),
+      tankCapacityLevel: gameState.tankCapacityLevel || 0,
       snailsOwned: gameState.snailsOwned,
       extraFoodLevel: gameState.extraFoodLevel,
       goldenSunLevel: gameState.goldenSunLevel,
@@ -531,6 +814,13 @@
       claimedEvents: Array.isArray(gameState.claimedEvents) ? gameState.claimedEvents : [],
       unlockedDecors: Array.from(unlockedDecorSet),
       discovered: gameState.discovered || {},
+      dailyDate: gameState.dailyDate || getTodayKey(),
+      dailyProgress: gameState.dailyProgress || { feed: 0, rareClick: 0, coins: 0, sell: 0 },
+      dailyClaimed: gameState.dailyClaimed || [],
+      claimedAchievements: gameState.claimedAchievements || [],
+      stats: gameState.stats || defaultStats(),
+      house: HouseSys.ensureHouseState(gameState),
+      lastSaveTime: gameState.lastSaveTime,
       fishes: fishes.map((f) => f.serialize())
     };
     Storage.saveGameState(payload);
@@ -539,8 +829,13 @@
   function loadProgress() {
     const saved = Storage.loadGameState();
     if (saved) {
-      gameState.coins = typeof saved.coins === "number" ? saved.coins : 150;
+      gameState.coins = typeof saved.coins === "number" ? saved.coins : 25;
       gameState.diamonds = typeof saved.diamonds === "number" ? saved.diamonds : 0;
+      gameState.rupiah = typeof saved.rupiah === "number" ? saved.rupiah : 0;
+      gameState.rebirthCount = typeof saved.rebirthCount === "number" ? saved.rebirthCount : 0;
+      gameState.soulPoints = typeof saved.soulPoints === "number" ? saved.soulPoints : 0;
+      gameState.skills = saved.skills && typeof saved.skills === "object" ? { ...defaultSkills(), ...saved.skills } : defaultSkills();
+      gameState.tankCapacityLevel = typeof saved.tankCapacityLevel === "number" ? saved.tankCapacityLevel : 0;
       gameState.snailsOwned = typeof saved.snailsOwned === "number" ? saved.snailsOwned : 0;
       gameState.extraFoodLevel = typeof saved.extraFoodLevel === "number" ? saved.extraFoodLevel : 0;
       gameState.goldenSunLevel = typeof saved.goldenSunLevel === "number" ? saved.goldenSunLevel : 0;
@@ -551,30 +846,46 @@
       gameState.timeOverride = saved.timeOverride || "auto";
       gameState.claimedEvents = Array.isArray(saved.claimedEvents) ? saved.claimedEvents : [];
       gameState.discovered = saved.discovered && typeof saved.discovered === "object" ? saved.discovered : {};
+      gameState.dailyDate = saved.dailyDate || getTodayKey();
+      gameState.dailyProgress = saved.dailyProgress || { feed: 0, rareClick: 0, coins: 0, sell: 0 };
+      gameState.dailyClaimed = Array.isArray(saved.dailyClaimed) ? saved.dailyClaimed : [];
+      gameState.claimedAchievements = Array.isArray(saved.claimedAchievements) ? saved.claimedAchievements : [];
+      gameState.stats = saved.stats && typeof saved.stats === "object" ? { ...defaultStats(), ...saved.stats } : defaultStats();
+      gameState.house = saved.house && typeof saved.house === "object" ? saved.house : HouseSys.defaultHouseState();
+      gameState.lastSaveTime = typeof saved.lastSaveTime === "number" ? saved.lastSaveTime : Date.now();
       unlockedDecorSet = new Set(Array.isArray(saved.unlockedDecors) ? saved.unlockedDecors : []);
       fishes = (Array.isArray(saved.fishes) ? saved.fishes : []).map((f) => {
         const sp = ModLoader.getSpeciesById(f.speciesId);
         return new Fish(f, sp);
       });
+
+      // Pendapatan Offline AFK terbatas (maksimal 3 jam) untuk koin & sewa kos!
+      const elapsedSec = Math.min(3 * 3600, Math.max(0, (Date.now() - gameState.lastSaveTime) / 1000));
+      if (elapsedSec >= 120) {
+        const adultCount = fishes.filter((f) => f.stage >= 1).length;
+        const afkCoinRate = adultCount * 0.035 + gameState.snailsOwned * 0.05;
+        const offlineCoins = Math.floor(elapsedSec * afkCoinRate * getRebirthCoinMult());
+        const prevBank = gameState.house.kosBank || 0;
+        HouseSys.tickKosIncome(gameState, elapsedSec);
+        const offlineKos = Math.floor((gameState.house.kosBank || 0) - prevBank);
+        if (offlineCoins > 0) {
+          gameState.coins += offlineCoins;
+          gameState.stats.totalCoins = (gameState.stats.totalCoins || 0) + offlineCoins;
+        }
+        if (offlineCoins > 0 || offlineKos > 0) {
+          const mins = Math.round(elapsedSec / 60);
+          setTimeout(() => {
+            showToast(`💤 AFK ${mins} mnt: +${offlineCoins} 🪙${offlineKos > 0 ? ` & +${HouseSys.formatRp(offlineKos)} masuk kas Kos!` : ""}`);
+          }, 900);
+        }
+      }
     }
 
-    // Pastikan akuarium awal langsung ramai dengan ikan sprite dari gambar
+    ensureDailyQuests();
+
+    // Pastikan akuarium awal dimulai dari 3 ikan kecil agar progres terasa menantang
     if (fishes.length === 0) {
-      const spriteIds = ["gupi_kuning", "tetra_neon", "koki_oranye", "danio_zebra", "plati_merah"];
-      const defaults = spriteIds
-        .map((id) => (mod.fishSpecies || []).find((s) => s.id === id))
-        .filter(Boolean);
-      const chosen = defaults.length > 0 ? defaults : (mod.fishSpecies || []).slice(0, 4);
-      chosen.forEach((sp, i) => {
-        const fish = new Fish({
-          speciesId: sp.id,
-          x: width * (0.18 + i * 0.16),
-          y: surfaceY + 70 + (i % 3) * 75,
-          foodsEaten: i < 2 ? (sp.foodNeededMedium || 2) : 0
-        }, sp);
-        fish.stage = fish.computeStage(sp);
-        fishes.push(fish);
-      });
+      spawnStarterFish();
     }
 
     syncSnails();
@@ -593,15 +904,21 @@
   function spawnFish(speciesId, x, y) {
     const sp = ModLoader.getSpeciesById(speciesId);
     if (!sp) return;
+    const mutation = rollMutation();
     const fish = new Fish({
       speciesId: sp.id,
       x: x ?? rand(width * 0.2, width * 0.8),
       y: y ?? rand(surfaceY + 40, Math.max(surfaceY + 90, sandY - 90)),
-      foodsEaten: 0
+      foodsEaten: 0,
+      mutation
     }, sp);
     fishes.push(fish);
-    for (let i = 0; i < 8; i++) {
-      particles.push(new Particle(fish.x, fish.y, "sparkle", "#a8fff2"));
+    if (mutation) {
+      showToast(mutation === "shiny" ? `✨ LUAR BIASA! ${sp.name} lahir SHINY (3× Koin)!` : `🌟 MANTAP! ${sp.name} lahir EMAS (2× Koin)!`);
+      AudioSys.play("gila_appear");
+    }
+    for (let i = 0; i < (mutation ? 16 : 8); i++) {
+      particles.push(new Particle(fish.x, fish.y, "sparkle", mutation === "gold" ? "#fde047" : mutation === "shiny" ? "#f0abfc" : "#a8fff2"));
     }
     updateHud();
     saveProgress();
@@ -645,12 +962,12 @@
     const score = activeMiniGame.score;
     activeMiniGame = null;
     minigameHud?.classList.add("hidden");
-    miniGameTimer = rand(48, 85);
+    miniGameTimer = rand(95, 150);
     if (!skipped && score > 0) {
-      const bonus = score * 4;
+      const bonus = Math.max(1, Math.round(score * getRebirthCoinMult()));
       gameState.coins += bonus;
-      if (score >= 10) gameState.diamonds += 1;
-      showToast(`Mini-Game selesai! Bonus +${bonus} koin${score >= 10 ? " & +1 💎" : ""}!`);
+      if (score >= 18) gameState.diamonds += 1;
+      showToast(`Mini-Game selesai! Bonus +${bonus} koin${score >= 18 ? " & +1 💎" : ""}!`);
       AudioSys.play("buy");
       updateHud();
       saveProgress();
@@ -665,18 +982,35 @@
   });
   btnMgSkip?.addEventListener("click", () => {
     hideMiniGamePrompt();
-    miniGameTimer = rand(45, 78);
+    miniGameTimer = rand(90, 140);
   });
   btnMgEndEarly?.addEventListener("click", () => stopMiniGame(true));
 
   function collectCoin(coin, source = "player") {
     if (coin.collected) return;
     coin.collected = true;
+    ensureDailyQuests();
     if (activeMiniGame && source === "player") {
       activeMiniGame.score += 1;
     }
-    if (coin.type === "diamond") {
+    if (coin.type === "lightning") {
+      const boltCoins = Math.max(4, Math.round(coin.value * getRebirthCoinMult()));
+      gameState.coins += boltCoins;
+      gameState.stats.totalCoins = (gameState.stats.totalCoins || 0) + boltCoins;
+      gameState.dailyProgress.coins = (gameState.dailyProgress.coins || 0) + boltCoins;
+      const gotDia = Math.random() < 0.35;
+      if (gotDia) {
+        gameState.diamonds += 1;
+        gameState.stats.totalDiamonds = (gameState.stats.totalDiamonds || 0) + 1;
+      }
+      floatingTexts.push(new FloatingText(coin.x, coin.y - 12, `⚡ +${boltCoins}${gotDia ? " & +1💎" : ""}`, "#fde047"));
+      AudioSys.play(gotDia ? "diamond" : "coin");
+      for (let i = 0; i < 12; i++) {
+        particles.push(new Particle(coin.x, coin.y, "sparkle", "#fde047"));
+      }
+    } else if (coin.type === "diamond") {
       gameState.diamonds += coin.value;
+      gameState.stats.totalDiamonds = (gameState.stats.totalDiamonds || 0) + coin.value;
       floatingTexts.push(new FloatingText(coin.x, coin.y - 10, `+${coin.value} 💎`, "#8ef0ff"));
       AudioSys.play("diamond");
       for (let i = 0; i < 10; i++) {
@@ -684,6 +1018,8 @@
       }
     } else {
       gameState.coins += coin.value;
+      gameState.stats.totalCoins = (gameState.stats.totalCoins || 0) + coin.value;
+      gameState.dailyProgress.coins = (gameState.dailyProgress.coins || 0) + coin.value;
       floatingTexts.push(new FloatingText(coin.x, coin.y - 10, `+${coin.value}`, "#ffe27a"));
       if (source === "player") AudioSys.play("coin");
       for (let i = 0; i < 6; i++) {
@@ -702,10 +1038,14 @@
       if (foods.length >= maxFood) foods.shift();
       foods.push(new Food(x, Math.max(surfaceY + 8, Math.min(sandY - 24, y)), inter.foodFallSpeed ?? 54));
     }
+    ensureDailyQuests();
+    gameState.stats.totalFeeds = (gameState.stats.totalFeeds || 0) + 1;
+    gameState.dailyProgress.feed = (gameState.dailyProgress.feed || 0) + 1;
     if (inter.rippleEnabled !== false) {
       ripples.push(new Ripple(x, y));
     }
     AudioSys.play("feed");
+    updateHud();
   }
 
   function handleCanvasPointer(clientX, clientY, isClick) {
@@ -715,8 +1055,9 @@
     const inter = mod.interaction || {};
     const mode = inter.coinCollectMode || "hover_and_click";
 
-    // 1. Cek ambil koin/berlian
-    const collectRadius = isClick ? 36 : (inter.coinHoverRadius ?? 42);
+    // 1. Cek ambil koin/berlian (dengan bonus Pohon Bakat: Jaring Magnet!)
+    const magnetBonus = (gameState.skills?.magnet || 0) * 20;
+    const collectRadius = (isClick ? 36 : (inter.coinHoverRadius ?? 42)) + magnetBonus;
     const allowCollect = isClick
       ? (mode === "hover_and_click" || mode === "click_only")
       : (mode === "hover_and_click" || mode === "hover_only");
@@ -773,18 +1114,35 @@
             const prevCount = gameState.discovered?.[sp?.id] || 0;
             if (sp?.id) {
               gameState.discovered[sp.id] = prevCount + 1;
+              ensureDailyQuests();
+              const rIdx = RARITY_ORDER.indexOf(f.rarity || "common");
+              if (rIdx >= 1) {
+                gameState.dailyProgress.rareClick = (gameState.dailyProgress.rareClick || 0) + 1;
+                gameState.stats.totalRareClicked = (gameState.stats.totalRareClicked || 0) + 1;
+              }
+              if (f.rarity === "gila") {
+                gameState.stats.totalGilaCaught = (gameState.stats.totalGilaCaught || 0) + 1;
+              }
+              const curBest = gameState.stats.rarestFishName;
+              const bestSp = (mod.fishSpecies || []).find((x) => x.name === curBest);
+              const bestIdx = bestSp ? RARITY_ORDER.indexOf(bestSp.rarity || "common") : -1;
+              if (rIdx > bestIdx) {
+                gameState.stats.rarestFishName = sp.name;
+              }
               updateHud();
               saveProgress();
             }
             const isNewDiscovery = prevCount === 0;
             const info = getTierInfo(f.rarity);
             const mult = info.rewardMult ?? 1;
-            const isDiamond = f.rarity === "legend" || f.rarity === "gila" || (f.rarity === "epic" && Math.random() < 0.6);
+            const rbMult = getRebirthCoinMult();
+            const isDiamond = f.rarity === "gila" || (f.rarity === "legend" && Math.random() < 0.5) || (f.rarity === "epic" && Math.random() < 0.15);
             if (isDiamond) {
-              const dAmt = f.rarity === "gila" ? 12 : f.rarity === "legend" ? 5 : 2;
+              const dAmt = f.rarity === "gila" ? 2 : 1;
               coins.push(new Coin(f.x, f.y + 8, "diamond", dAmt, inter.coinFallSpeed ?? 36, inter.coinLifetime ?? 18));
             }
-            const cAmt = Math.max(5, Math.round((sp?.coinValue ?? 14) * mult * 0.5));
+            const rawVisitorCoin = Math.max(1, Math.round((sp?.coinValue ?? 14) * (1 + Math.log2(mult + 1)) * 0.08));
+            const cAmt = Math.max(1, Math.round(rawVisitorCoin * rbMult));
             coins.push(new Coin(f.x + 8, f.y + 10, "coin", cAmt, inter.coinFallSpeed ?? 36, inter.coinLifetime ?? 18));
             const textLabel = isNewDiscovery
               ? `📖 BARU! ${sp?.name || "Ikan"}!`
@@ -868,6 +1226,34 @@
       if (foods[i].eaten) foods.splice(i, 1);
     }
 
+    // Akumulasi pendapatan pasif Kos-Kosan (Duit Kertas / Rupiah)
+    HouseSys.tickKosIncome(gameState, dt);
+
+    // Event Cuaca Lebih Nyata!
+    if (curWeather === "hujan_petir" || curWeather === "hujan_badai") {
+      stormBubbleTimer -= dt;
+      if (stormBubbleTimer <= 0) {
+        stormBubbleTimer = rand(18, 32);
+        coins.push(new Coin(rand(60, Math.max(100, width - 60)), surfaceY + 12, "lightning", 6, 42, 16));
+        showToast("⚡ Gelembung Petir muncul! Tangkap sebelum menghilang!");
+      }
+    } else if (curWeather === "panas" || curWeather === "kemarau") {
+      heatGiftTimer -= dt;
+      if (heatGiftTimer <= 0 && villagers.length > 0) {
+        heatGiftTimer = rand(26, 44);
+        const v = villagers[Math.floor(Math.random() * villagers.length)];
+        if (v && !v.isAnimal && v.x > 60 && v.x < width - 60) {
+          v.chatText = "Panas nih, ambil koin es! 🧊";
+          v.chatTimer = 2.6;
+          coins.push(new Coin(v.x, surfaceY + 12, "coin", Math.max(2, Math.round(3 * getRebirthCoinMult())), 34, 18));
+        }
+      }
+    }
+
+    const isRainNow = ["hujan", "hujan_deras", "hujan_badai", "hujan_petir"].includes(curWeather);
+    const rainDropBonus = isRainNow ? 1.25 : 1.0;
+    const foodGrowthBonus = gameState.skills?.magicFood || 0;
+
     // Ikan
     for (const fish of fishes) {
       const species = ModLoader.getSpeciesById(fish.speciesId);
@@ -876,6 +1262,10 @@
         sandY,
         surfaceY,
         goldenSunLevel: gameState.goldenSunLevel || 0,
+        rebirthCoinMult: getRebirthCoinMult(),
+        rebirthDropSpeedMult: getRebirthDropSpeedMult(),
+        rainBoost: rainDropBonus,
+        foodGrowthBonus,
         foods,
         mod,
         species,
@@ -914,12 +1304,13 @@
       if (activeMiniGame.spawnTimer <= 0) {
         const isRain = activeMiniGame.type === "coin_rain";
         activeMiniGame.spawnTimer = isRain ? 0.34 : 0.65;
-        const isDia = Math.random() < (isRain ? 0.16 : 0.25);
+        const isDia = Math.random() < (isRain ? 0.04 : 0.06);
+        const mgCoin = Math.max(1, Math.round(2 * getRebirthCoinMult()));
         coins.push(new Coin(
           rand(48, Math.max(80, width - 48)),
           isRain ? surfaceY + 8 : rand(surfaceY + 40, Math.max(surfaceY + 80, sandY - 60)),
           isDia ? "diamond" : "coin",
-          isDia ? 1 : 12,
+          isDia ? 1 : mgCoin,
           isRain ? 68 : 20,
           10
         ));
@@ -962,9 +1353,11 @@
         species: sp,
         onEat: (f, food) => {
           AudioSys.play("eat");
-          const info = getTierInfo(f.rarity);
-          const bonus = Math.round((sp?.coinValue ?? 15) * (info.rewardMult ?? 1) * 0.65);
-          coins.push(new Coin(f.x, f.y + 8, f.rarity === "gila" || f.rarity === "legend" ? "diamond" : "coin", f.rarity === "gila" ? 5 : f.rarity === "legend" ? 2 : bonus, inter.coinFallSpeed ?? 36, inter.coinLifetime ?? 18));
+          if (Math.random() < 0.2) {
+            const isDia = (f.rarity === "gila" || f.rarity === "legend") && Math.random() < 0.2;
+            const bonus = Math.max(1, Math.round((sp?.coinValue ?? 14) * 0.1 * getRebirthCoinMult()));
+            coins.push(new Coin(f.x, f.y + 8, isDia ? "diamond" : "coin", isDia ? 1 : bonus, inter.coinFallSpeed ?? 36, inter.coinLifetime ?? 18));
+          }
           for (let p = 0; p < 5; p++) {
             particles.push(new Particle(food.x, food.y, "crumb", "#f2c88f"));
           }
@@ -999,9 +1392,10 @@
       }
     }
 
-    // Siput kolektor
+    // Siput kolektor (dengan bonus Pohon Bakat: Siput Kilat!)
+    const snailSpeedMult = 1 + (gameState.skills?.fastSnail || 0) * 0.35;
     for (const snail of snails) {
-      snail.update(dt, width, coins, mod, (c) => collectCoin(c, "snail"));
+      snail.update(dt, width, coins, mod, (c) => collectCoin(c, "snail"), snailSpeedMult);
     }
 
     // Efek
@@ -1026,28 +1420,42 @@
       }
     }
 
-    // Render
-    Renderer.render(ctx, width, height, {
-      time,
-      surfaceY,
-      roadY,
-      sandY,
-      mod,
-      unlockedDecors: unlockedDecorSet,
-      fishes: [...fishes, ...visitors],
-      villagers,
-      foods,
-      coins,
-      snails,
-      bubbles,
-      ripples,
-      particles,
-      floatingTexts,
-      entrance: activeEntrance,
-      wallpaperMode: !!gameState.wallpaperMode,
-      weather: curWeather,
-      timePhase: curTime
-    });
+    // Render (sungai atau desa full-screen tergantung halaman aktif!)
+    const houseVisible = housePage && !housePage.classList.contains("hidden");
+    if (houseVisible && villageCtx) {
+      HouseSys.updateAndRenderVillage(villageCtx, width, height, dt, time, {
+        gameState,
+        mod,
+        weather: curWeather,
+        timePhase: curTime
+      });
+      if (villageKosBtnLabel) {
+        const bank = Math.floor(gameState.house?.kosBank || 0);
+        villageKosBtnLabel.textContent = bank >= 100 ? `Ambil ${HouseSys.formatRp(bank)}` : "Kas Kos";
+      }
+    } else {
+      Renderer.render(ctx, width, height, {
+        time,
+        surfaceY,
+        roadY,
+        sandY,
+        mod,
+        unlockedDecors: unlockedDecorSet,
+        fishes: [...fishes, ...visitors],
+        villagers,
+        foods,
+        coins,
+        snails,
+        bubbles,
+        ripples,
+        particles,
+        floatingTexts,
+        entrance: activeEntrance,
+        wallpaperMode: !!gameState.wallpaperMode,
+        weather: curWeather,
+        timePhase: curTime
+      });
+    }
 
     // Auto-save berkala setiap 8 detik
     saveTimer += dt;
@@ -1063,7 +1471,199 @@
   function openDrawer(drawer) {
     shopDrawer.classList.add("hidden");
     modDrawer.classList.add("hidden");
+    questDrawer?.classList.add("hidden");
     drawer.classList.remove("hidden");
+  }
+
+  function getHouseApi() {
+    return {
+      gameState,
+      saveProgress,
+      updateHud,
+      showToast,
+      AudioSys,
+      onEarnRupiah: (amt) => {
+        if (!gameState.stats) gameState.stats = defaultStats();
+        gameState.stats.totalRupiah = (gameState.stats.totalRupiah || 0) + amt;
+      },
+      openHouseTab: (tabKey) => {
+        HouseSys.setTab(tabKey);
+        renderHouseView();
+        houseDrawer?.classList.remove("hidden");
+      }
+    };
+  }
+
+  function renderHouseView() {
+    if (!houseBody || !HouseSys) return;
+    HouseSys.render(houseBody, getHouseApi());
+  }
+
+  btnHouse?.addEventListener("click", () => {
+    AudioSys.unlock();
+    shopDrawer.classList.add("hidden");
+    modDrawer.classList.add("hidden");
+    questDrawer?.classList.add("hidden");
+    houseDrawer?.classList.add("hidden");
+    housePage?.classList.remove("hidden");
+    if (villageHintToast) villageHintToast.style.opacity = "1";
+    resize();
+    updateHud();
+  });
+
+  btnVillageManage?.addEventListener("click", () => {
+    AudioSys.unlock();
+    if (houseDrawer && !houseDrawer.classList.contains("hidden")) {
+      houseDrawer.classList.add("hidden");
+    } else {
+      renderHouseView();
+      houseDrawer?.classList.remove("hidden");
+    }
+  });
+
+  btnVillageCollectKos?.addEventListener("click", () => {
+    AudioSys.unlock();
+    HouseSys.collectKosNow(getHouseApi());
+  });
+
+  villageCanvas?.addEventListener("pointerdown", (e) => {
+    AudioSys.unlock();
+    if (villageHintToast) villageHintToast.style.opacity = "0";
+    const rect = villageCanvas.getBoundingClientRect();
+    HouseSys.handleVillageClick(e.clientX - rect.left, e.clientY - rect.top, getHouseApi());
+  });
+
+  btnCloseHouse?.addEventListener("click", () => {
+    houseDrawer?.classList.add("hidden");
+    housePage?.classList.add("hidden");
+    updateHud();
+  });
+
+  btnQuests?.addEventListener("click", () => {
+    AudioSys.unlock();
+    if (questDrawer && !questDrawer.classList.contains("hidden")) {
+      questDrawer.classList.add("hidden");
+    } else {
+      renderQuests();
+      if (questDrawer) openDrawer(questDrawer);
+    }
+  });
+
+  document.querySelectorAll("[data-quest-tab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll("[data-quest-tab]").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeQuestTab = tab.dataset.questTab;
+      renderQuests();
+    });
+  });
+
+  function formatDuration(sec) {
+    if (sec === null || sec === undefined) return "—";
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m > 0 ? `${m}m ${s}d` : `${s}d`;
+  }
+
+  function renderQuests() {
+    if (!questBody) return;
+    ensureDailyQuests();
+    questBody.innerHTML = "";
+    const list = document.createElement("div");
+    list.className = "card-list";
+
+    if (activeQuestTab === "daily") {
+      const note = document.createElement("div");
+      note.className = "code-note";
+      note.innerHTML = `📅 <b>Misi Harian (${gameState.dailyDate})</b> — Reset otomatis setiap hari!`;
+      list.appendChild(note);
+
+      DAILY_QUESTS.forEach((q) => {
+        const cur = Math.min(q.target, gameState.dailyProgress[q.key] || 0);
+        const pct = Math.round((cur / q.target) * 100);
+        const claimed = gameState.dailyClaimed.includes(q.id);
+        const done = cur >= q.target;
+        const card = document.createElement("div");
+        card.className = "card card-col";
+        card.innerHTML = `
+          <div class="card-title">${q.label} ${claimed ? '<span class="badge">✔ Selesai</span>' : ""}</div>
+          <div class="rb-req-head" style="margin-top:4px;"><span>Progres: <b>${cur}/${q.target}</b></span><span style="color:#fde047;">+${q.rewardCoins} 🪙${q.rewardDiamonds ? ` +${q.rewardDiamonds} 💎` : ""}</span></div>
+          <div class="rb-req-bar"><div class="rb-req-fill" style="width:${pct}%"></div></div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn btn-sm ${done && !claimed ? "btn-primary" : ""}" ${done && !claimed ? "" : "disabled"}>
+              ${claimed ? "Sudah Diklaim" : done ? "🎁 Klaim Hadiah" : "Belum Selesai"}
+            </button>
+          </div>
+        `;
+        if (done && !claimed) {
+          card.querySelector("button").addEventListener("click", () => {
+            gameState.dailyClaimed.push(q.id);
+            gameState.coins += q.rewardCoins;
+            gameState.stats.totalCoins = (gameState.stats.totalCoins || 0) + q.rewardCoins;
+            if (q.rewardDiamonds) {
+              gameState.diamonds += q.rewardDiamonds;
+              gameState.stats.totalDiamonds = (gameState.stats.totalDiamonds || 0) + q.rewardDiamonds;
+            }
+            AudioSys.play("buy");
+            showToast(`🎁 Hadiah Misi: +${q.rewardCoins} 🪙${q.rewardDiamonds ? ` & +${q.rewardDiamonds} 💎` : ""}!`);
+            updateHud();
+            saveProgress();
+            renderQuests();
+          });
+        }
+        list.appendChild(card);
+      });
+    } else if (activeQuestTab === "ach") {
+      ACHIEVEMENTS.forEach((a) => {
+        const claimed = gameState.claimedAchievements.includes(a.id);
+        const done = a.check(gameState);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-info">
+            <div class="card-title">${a.label} ${claimed ? '<span class="badge">✔</span>' : ""}</div>
+            <div class="card-desc" style="color:#fde047;">Hadiah: +${a.rewardCoins} 🪙 &amp; +${a.rewardDiamonds} 💎</div>
+          </div>
+          <button class="btn btn-sm ${done && !claimed ? "btn-primary" : ""}" ${done && !claimed ? "" : "disabled"}>
+            ${claimed ? "Diklaim" : done ? "Klaim" : "🔒"}
+          </button>
+        `;
+        if (done && !claimed) {
+          card.querySelector("button").addEventListener("click", () => {
+            gameState.claimedAchievements.push(a.id);
+            gameState.coins += a.rewardCoins;
+            gameState.diamonds += a.rewardDiamonds;
+            gameState.stats.totalCoins = (gameState.stats.totalCoins || 0) + a.rewardCoins;
+            gameState.stats.totalDiamonds = (gameState.stats.totalDiamonds || 0) + a.rewardDiamonds;
+            AudioSys.play("diamond");
+            showToast(`🏅 Pencapaian terbuka! +${a.rewardCoins} 🪙 & +${a.rewardDiamonds} 💎`);
+            updateHud();
+            saveProgress();
+            renderQuests();
+          });
+        }
+        list.appendChild(card);
+      });
+    } else {
+      const st = gameState.stats || defaultStats();
+      const grid = document.createElement("div");
+      grid.className = "stat-grid";
+      grid.innerHTML = `
+        <div class="stat-box"><strong>${Math.floor(st.totalCoins || 0).toLocaleString("id-ID")}</strong><span>🪙 Total Koin Didapat</span></div>
+        <div class="stat-box"><strong>${Math.floor(st.totalDiamonds || 0).toLocaleString("id-ID")}</strong><span>💎 Total Berlian</span></div>
+        <div class="stat-box"><strong>${HouseSys.formatRp(st.totalRupiah || 0)}</strong><span>💵 Total Duit Kertas</span></div>
+        <div class="stat-box"><strong>${st.totalFishSold || 0}</strong><span>🐠 Ikan Terjual</span></div>
+        <div class="stat-box"><strong>${st.totalFeeds || 0}</strong><span>🌰 Total Memberi Makan</span></div>
+        <div class="stat-box"><strong>${st.totalRareClicked || 0}</strong><span>💎 Ikan Rare+ Diklik</span></div>
+        <div class="stat-box"><strong>${st.totalGilaCaught || 0}</strong><span>🌈 Gila Kamuuu</span></div>
+        <div class="stat-box"><strong>${formatDuration(st.fastestRebirthSec)}</strong><span>⚡ Rebirth Tercepat</span></div>
+        <div class="stat-box" style="grid-column: span 2;"><strong>${st.rarestFishName || "—"}</strong><span>👑 Ikan Paling Langka Tertangkap</span></div>
+        <div class="stat-box" style="grid-column: span 2;"><strong>${HouseSys.getComfortScore(gameState)}</strong><span>🛋️ Skor Kenyamanan Rumah</span></div>
+      `;
+      list.appendChild(grid);
+    }
+
+    questBody.appendChild(list);
   }
 
   btnCatalog?.addEventListener("click", () => {
@@ -1074,6 +1674,20 @@
       activeShopTab = "dex";
       document.querySelectorAll("[data-shop-tab]").forEach((t) => {
         t.classList.toggle("active", t.dataset.shopTab === "dex");
+      });
+      renderShop();
+      openDrawer(shopDrawer);
+    }
+  });
+
+  rebirthPill?.addEventListener("click", () => {
+    AudioSys.unlock();
+    if (!shopDrawer.classList.contains("hidden") && activeShopTab === "rebirth") {
+      shopDrawer.classList.add("hidden");
+    } else {
+      activeShopTab = "rebirth";
+      document.querySelectorAll("[data-shop-tab]").forEach((t) => {
+        t.classList.toggle("active", t.dataset.shopTab === "rebirth");
       });
       renderShop();
       openDrawer(shopDrawer);
@@ -1168,11 +1782,19 @@
     list.className = "card-list";
 
     if (activeShopTab === "fish") {
+      const cap = getTankCapacity();
+      const capFull = fishes.length >= cap;
+      const capNote = document.createElement("div");
+      capNote.className = "code-note";
+      capNote.style.marginBottom = "10px";
+      capNote.innerHTML = `Kapasitas Tangki: <b>${fishes.length} / ${cap}</b> ikan ${capFull ? '<span style="color:#fda4af;">(Penuh! Upgrade di tab Upgrade atau jual ikan di tab Ikan Saya.)</span>' : ""}`;
+      shopBody.appendChild(capNote);
+
       (mod.fishSpecies || []).forEach((sp) => {
         const card = document.createElement("div");
         card.className = "card";
         const price = getEffectiveFishPrice(sp);
-        const canBuy = gameState.coins >= price;
+        const canBuy = gameState.coins >= price && !capFull;
         const rKey = sp.rarity || "common";
         const rInfo = getTierInfo(rKey);
         card.innerHTML = `
@@ -1184,12 +1806,12 @@
               ${sp.image ? '<span class="badge">Mod</span>' : ""}
             </div>
             <div class="card-desc">${sp.description || "Penghuni baru akuarium."}</div>
-            <div class="card-desc" style="color:#ffd45c;">Koin: ${Math.max(4, Math.round((sp.coinValue ?? 14) * 0.55))} • Berlian: ${Math.round((sp.diamondChance ?? 0.1) * 55)}%</div>
+            <div class="card-desc" style="color:#ffd45c;">Koin: ${Math.max(1, Math.round(Math.max(1, Math.round((sp.coinValue ?? 14) * 0.12)) * getRebirthCoinMult()))} • Berlian: ${Math.round((sp.diamondChance ?? 0.05) * 18)}%</div>
           </div>
           <button class="btn btn-primary" ${canBuy ? "" : "disabled"}>🪙 ${price}</button>
         `;
         card.querySelector("button").addEventListener("click", () => {
-          if (gameState.coins < price) return;
+          if (gameState.coins < price || fishes.length >= getTankCapacity()) return;
           gameState.coins -= price;
           spawnFish(sp.id);
           AudioSys.play("buy");
@@ -1198,6 +1820,62 @@
         });
         list.appendChild(card);
       });
+    } else if (activeShopTab === "owned") {
+      const note = document.createElement("div");
+      note.className = "code-note";
+      note.style.marginBottom = "10px";
+      note.innerHTML = `💵 <b>Jual ikan untuk mendapat Duit Kertas (Rupiah)!</b><br/>Duit Kertas dipakai di halaman <b>🏠 Rumah</b> untuk beli tanah, bangunan, perabotan &amp; Kos-Kosan.`;
+      shopBody.appendChild(note);
+
+      if (fishes.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "card-desc";
+        empty.textContent = "Belum ada ikan.";
+        list.appendChild(empty);
+      } else {
+        fishes.forEach((f) => {
+          const sp = ModLoader.getSpeciesById(f.speciesId);
+          const sv = getFishSellValue(f, sp);
+          const stageLabel = f.stage === 2 ? "Dewasa" : (f.stage === 1 ? "Remaja" : "Kecil");
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="card-preview">${sp ? makeFishPreviewHtml(sp) : "🐟"}</div>
+            <div class="card-info">
+              <div class="card-title">
+                ${sp?.name || f.speciesId}
+                <span class="badge">${stageLabel}</span>
+                ${f.mutation === "shiny" ? '<span class="badge badge-shiny">✨ SHINY 3×</span>' : f.mutation === "gold" ? '<span class="badge badge-gold">🌟 EMAS 2×</span>' : ""}
+              </div>
+              <div class="card-desc" style="color:#86efac;">Jual: <b>${HouseSys.formatRp(sv.rupiah)}</b> + ${sv.coins} 🪙</div>
+            </div>
+            <button class="btn btn-sm btn-danger" ${fishes.length <= 1 ? "disabled" : ""}>Jual</button>
+          `;
+          card.querySelector("button").addEventListener("click", () => {
+            if (fishes.length <= 1) {
+              showToast("Minimal sisakan 1 ikan di sungai!");
+              return;
+            }
+            const idx = fishes.indexOf(f);
+            if (idx === -1) return;
+            fishes.splice(idx, 1);
+            gameState.rupiah = (gameState.rupiah || 0) + sv.rupiah;
+            gameState.coins += sv.coins;
+            ensureDailyQuests();
+            gameState.stats.totalRupiah = (gameState.stats.totalRupiah || 0) + sv.rupiah;
+            gameState.stats.totalCoins = (gameState.stats.totalCoins || 0) + sv.coins;
+            gameState.stats.totalFishSold = (gameState.stats.totalFishSold || 0) + 1;
+            gameState.dailyProgress.sell = (gameState.dailyProgress.sell || 0) + 1;
+            gameState.dailyProgress.coins = (gameState.dailyProgress.coins || 0) + sv.coins;
+            AudioSys.play("coin");
+            showToast(`💵 Menjual ${sp?.name || "ikan"}: +${HouseSys.formatRp(sv.rupiah)} & +${sv.coins} 🪙!`);
+            updateHud();
+            saveProgress();
+            renderShop();
+          });
+          list.appendChild(card);
+        });
+      }
     } else if (activeShopTab === "dex") {
       const allSpecies = mod.fishSpecies || [];
       const unlockedCount = allSpecies.filter((s) => (gameState.discovered?.[s.id] || 0) > 0).length;
@@ -1329,9 +2007,154 @@
         }
         list.appendChild(card);
       });
+    } else if (activeShopTab === "rebirth") {
+      const rb = gameState.rebirthCount || 0;
+      const nextRb = rb + 1;
+      const req = getRebirthRequirement();
+      const coinPct = Math.min(100, Math.round((gameState.coins / req.coins) * 100));
+      const diaPct = Math.min(100, Math.round((gameState.diamonds / req.diamonds) * 100));
+      const ready = canPerformRebirth();
+
+      const hero = document.createElement("div");
+      hero.className = "rebirth-hero";
+      hero.innerHTML = `
+        <div class="card-title" style="font-size:1.05rem;">🔄 Kelahiran Kembali <span class="badge badge-gold">Rb.${rb}</span></div>
+        <div class="card-desc" style="margin-top:4px;">Ulang progres dari awal untuk mendapat <b>pengali koin & keberuntungan permanen</b>. Makin sering Rebirth, makin kencang hasil koinnya!</div>
+        <div class="rebirth-stats">
+          <div class="rebirth-stat">
+            <strong>x${getRebirthCoinMult()}</strong>
+            <span>Bonus Koin</span>
+          </div>
+          <div class="rebirth-stat">
+            <strong>+${Math.round((getRebirthDropSpeedMult() - 1) * 100)}%</strong>
+            <span>Cepat Drop</span>
+          </div>
+          <div class="rebirth-stat">
+            <strong>+${Math.round((getRebirthLuckMult() - 1) * 100)}%</strong>
+            <span>Hoki Langka</span>
+          </div>
+        </div>
+      `;
+      shopBody.appendChild(hero);
+
+      const reqCard = document.createElement("div");
+      reqCard.className = "card card-col";
+      reqCard.style.marginBottom = "10px";
+      reqCard.innerHTML = `
+        <div class="card-title">Syarat Menuju Kelahiran Kembali #${nextRb}</div>
+        <div class="rb-req-row">
+          <div class="rb-req-head">
+            <span>🪙 Koin</span>
+            <span><b>${Math.floor(gameState.coins).toLocaleString("id-ID")}</b> / ${req.coins.toLocaleString("id-ID")}</span>
+          </div>
+          <div class="rb-req-bar"><div class="rb-req-fill" style="width:${coinPct}%"></div></div>
+        </div>
+        <div class="rb-req-row">
+          <div class="rb-req-head">
+            <span>💎 Berlian</span>
+            <span><b>${Math.floor(gameState.diamonds).toLocaleString("id-ID")}</b> / ${req.diamonds.toLocaleString("id-ID")}</span>
+          </div>
+          <div class="rb-req-bar"><div class="rb-req-fill" style="width:${diaPct}%"></div></div>
+        </div>
+        <div class="card-desc" style="margin-top:10px;color:#f0abfc;">Bonus setelah Rebirth #${nextRb}: <b>Koin x${(1 + nextRb * 0.75).toFixed(2)}</b> • <b>Drop +${Math.min(200, nextRb * 15)}%</b> • <b>Hoki +${Math.min(200, nextRb * 12)}%</b></div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button class="btn-rebirth" id="btnDoRebirth" ${ready ? "" : "disabled"}>
+            ${ready ? `🔄 Lakukan Kelahiran Kembali #${nextRb}` : "🔒 Belum Memenuhi Syarat"}
+          </button>
+        </div>
+      `;
+      reqCard.querySelector("#btnDoRebirth")?.addEventListener("click", () => {
+        AudioSys.unlock();
+        performRebirth();
+      });
+      shopBody.appendChild(reqCard);
+
+      const infoCard = document.createElement("div");
+      infoCard.className = "card card-col";
+      infoCard.style.marginBottom = "10px";
+      infoCard.innerHTML = `
+        <div class="card-title">⚡ Pohon Bakat Arwah Sungai <span class="badge badge-gold">Poin: ${gameState.soulPoints || 0}</span></div>
+        <div class="card-desc">Setiap Kelahiran Kembali memberi <b>+1 Poin Arwah Sungai</b> untuk upgrade permanen di bawah ini.</div>
+        <div class="skill-grid" id="rbSkillGrid"></div>
+      `;
+      const skGrid = infoCard.querySelector("#rbSkillGrid");
+      SKILL_DEFS.forEach((sk) => {
+        const lv = gameState.skills?.[sk.key] || 0;
+        const canUp = (gameState.soulPoints || 0) > 0 && lv < sk.max;
+        const sc = document.createElement("div");
+        sc.className = "skill-card";
+        sc.innerHTML = `
+          <strong>${sk.icon} ${sk.name} (${lv}/${sk.max})</strong>
+          <span>${sk.desc}</span>
+          <button class="btn btn-sm ${canUp ? "btn-primary" : ""}" style="margin-top:4px;" ${canUp ? "" : "disabled"}>
+            ${lv >= sk.max ? "Maks" : "Upgrade (1 Poin)"}
+          </button>
+        `;
+        if (canUp) {
+          sc.querySelector("button").addEventListener("click", () => {
+            if ((gameState.soulPoints || 0) <= 0) return;
+            gameState.soulPoints -= 1;
+            if (!gameState.skills) gameState.skills = defaultSkills();
+            gameState.skills[sk.key] = lv + 1;
+            AudioSys.play("buy");
+            showToast(`⚡ ${sk.name} naik ke Lv.${lv + 1}!`);
+            updateHud();
+            saveProgress();
+            renderShop();
+          });
+        }
+        skGrid.appendChild(sc);
+      });
+      shopBody.appendChild(infoCard);
+
+      const keepCard = document.createElement("div");
+      keepCard.className = "card card-col";
+      keepCard.innerHTML = `
+        <div class="card-title">📋 Yang Direset vs Disimpan</div>
+        <div class="card-desc" style="color:#fda4af;margin-top:4px;"><b>Direset:</b></div>
+        <ul class="rb-list">
+          <li>Koin kembali ke 25 &amp; Berlian kembali ke 0</li>
+          <li>Semua ikan kembali menjadi 3 ikan kecil awal</li>
+          <li>Siput Kolektor, Pelet Ganda, Sinar Matahari &amp; Arus Tenang reset ke Lv.0</li>
+        </ul>
+        <div class="card-desc" style="color:#86efac;margin-top:8px;"><b>Tetap Disimpan Permanen:</b></div>
+        <ul class="rb-list">
+          <li>Rebirth, Poin Arwah Sungai &amp; Pohon Bakat</li>
+          <li>Rumah, Perabotan, Kos-Kosan &amp; Duit Kertas (Rp)</li>
+          <li>Katalog Ikan, Dekorasi, Statistik &amp; Mod Studio</li>
+        </ul>
+      `;
+      shopBody.appendChild(keepCard);
     } else {
-      // Upgrades
-      const snailPrice = 180 + gameState.snailsOwned * 220;
+      // Upgrades (Harga sudah dibuat jauh lebih susah!)
+      const capPrice = 320 + (gameState.tankCapacityLevel || 0) * 480;
+      const capCard = document.createElement("div");
+      capCard.className = "card";
+      capCard.innerHTML = `
+        <div class="card-preview" style="font-size:1.6rem;">🏞️</div>
+        <div class="card-info">
+          <div class="card-title">Kapasitas Tangki <span class="badge">${getTankCapacity()} Ikan</span></div>
+          <div class="card-desc">Menambah kapasitas maksimum ikan di sungai +4 slot per level.</div>
+        </div>
+        <button class="btn btn-primary" ${gameState.coins >= capPrice && (gameState.tankCapacityLevel || 0) < 8 ? "" : "disabled"}>
+          ${(gameState.tankCapacityLevel || 0) >= 8 ? "Maks" : `🪙 ${capPrice}`}
+        </button>
+      `;
+      if ((gameState.tankCapacityLevel || 0) < 8) {
+        capCard.querySelector("button").addEventListener("click", () => {
+          if (gameState.coins < capPrice) return;
+          gameState.coins -= capPrice;
+          gameState.tankCapacityLevel = (gameState.tankCapacityLevel || 0) + 1;
+          AudioSys.play("buy");
+          showToast(`Kapasitas tangki naik menjadi ${getTankCapacity()} ikan!`);
+          updateHud();
+          saveProgress();
+          renderShop();
+        });
+      }
+      list.appendChild(capCard);
+
+      const snailPrice = 450 + gameState.snailsOwned * 650;
       const snailCard = document.createElement("div");
       snailCard.className = "card";
       snailCard.innerHTML = `
@@ -1355,7 +2178,7 @@
       });
       list.appendChild(snailCard);
 
-      const foodPrice = 120 + gameState.extraFoodLevel * 160;
+      const foodPrice = 300 + gameState.extraFoodLevel * 450;
       const foodCard = document.createElement("div");
       foodCard.className = "card";
       foodCard.innerHTML = `
@@ -1383,7 +2206,7 @@
       list.appendChild(foodCard);
 
       // Upgrade 3: Sinar Matahari Emas (bonus koin lebih cepat)
-      const sunPrice = 220 + gameState.goldenSunLevel * 240;
+      const sunPrice = 550 + gameState.goldenSunLevel * 750;
       const sunCard = document.createElement("div");
       sunCard.className = "card";
       sunCard.innerHTML = `
@@ -1411,7 +2234,7 @@
       list.appendChild(sunCard);
 
       // Upgrade 4: Arus Tenang (koin & berlian bertahan lebih lama)
-      const calmPrice = 160 + gameState.calmCurrentLevel * 180;
+      const calmPrice = 400 + gameState.calmCurrentLevel * 550;
       const calmCard = document.createElement("div");
       calmCard.className = "card";
       calmCard.innerHTML = `
@@ -2113,7 +2936,33 @@
       box.querySelector("#btnResetSave").addEventListener("click", () => {
         if (!confirm("Reset koin, berlian, ikan, dan upgrade ke awal?")) return;
         Storage.clearGameState();
-        gameState = { coins: 150, diamonds: 0, snailsOwned: 0, extraFoodLevel: 0, unlockedDecors: [] };
+        gameState = {
+          coins: 25,
+          diamonds: 0,
+          rupiah: 0,
+          rebirthCount: 0,
+          soulPoints: 0,
+          skills: defaultSkills(),
+          tankCapacityLevel: 0,
+          snailsOwned: 0,
+          extraFoodLevel: 0,
+          goldenSunLevel: 0,
+          calmCurrentLevel: 0,
+          miniGamesEnabled: true,
+          wallpaperMode: false,
+          weatherOverride: "auto",
+          timeOverride: "auto",
+          claimedEvents: [],
+          unlockedDecors: [],
+          discovered: {},
+          dailyDate: getTodayKey(),
+          dailyProgress: { feed: 0, rareClick: 0, coins: 0, sell: 0 },
+          dailyClaimed: [],
+          claimedAchievements: [],
+          stats: defaultStats(),
+          house: HouseSys.defaultHouseState(),
+          lastSaveTime: Date.now()
+        };
         unlockedDecorSet.clear();
         fishes = [];
         coins = [];

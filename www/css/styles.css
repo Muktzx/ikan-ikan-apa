@@ -96,7 +96,301 @@ html, body {
 
 .coin-pill { color: var(--gold); }
 .diamond-pill { color: var(--diamond); }
+.rupiah-pill {
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.42);
+  background: linear-gradient(135deg, rgba(21, 128, 61, 0.46), rgba(8, 47, 73, 0.56));
+}
 .fish-pill { color: #d8ffef; }
+.rebirth-pill {
+  color: #f5b8ff;
+  border-color: rgba(216, 138, 255, 0.42);
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.42), rgba(30, 27, 75, 0.58));
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.rebirth-pill:hover {
+  border-color: rgba(240, 171, 252, 0.8);
+  transform: translateY(-1px);
+}
+.rebirth-pill.ready {
+  color: #fff3b0;
+  border-color: rgba(253, 224, 71, 0.85);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.45), var(--shadow);
+  animation: rbPulse 1.8s ease-in-out infinite;
+}
+@keyframes rbPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.rebirth-hero {
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.28), rgba(15, 23, 42, 0.55));
+  border: 1px solid rgba(216, 138, 255, 0.35);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.rebirth-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.rebirth-stat {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.rebirth-stat strong {
+  display: block;
+  font-size: 0.95rem;
+  color: #fde047;
+}
+.rebirth-stat span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+.rb-req-row {
+  margin-top: 8px;
+}
+.rb-req-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+.rb-req-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.rb-req-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a855f7, #fde047);
+  transition: width 0.25s ease;
+}
+.rb-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.btn-rebirth {
+  width: 100%;
+  padding: 11px 14px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #9333ea, #ec4899);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.btn-rebirth:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+
+/* ==================== HALAMAN RUMAH & KOS (FULL-SCREEN DESA) ==================== */
+.house-page {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  background: #2f4f38;
+}
+#villageCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.village-hud {
+  z-index: 65;
+}
+#houseDrawer {
+  z-index: 70;
+}
+#villageHintToast {
+  z-index: 62;
+}
+.house-scene {
+  position: relative;
+  border-radius: 18px;
+  padding: 18px 16px 14px;
+  min-height: 195px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.scene-sun {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  font-size: 2rem;
+}
+.scene-clouds {
+  font-size: 1.5rem;
+  opacity: 0.88;
+}
+.scene-buildings {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.scene-house-box, .scene-kos-box, .scene-kos-empty {
+  background: rgba(8, 28, 42, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  padding: 10px 16px;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+.scene-house-icon, .scene-kos-icon {
+  font-size: 2.8rem;
+  line-height: 1.1;
+}
+.scene-house-label, .scene-kos-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+.scene-house-sub {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+.scene-yard {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 36px;
+  align-items: center;
+}
+.scene-furn {
+  font-size: 1.35rem;
+}
+.scene-yard-empty {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+.house-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  overflow-x: auto;
+}
+.furn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.furn-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(176, 238, 255, 0.16);
+}
+.furn-card.owned {
+  border-color: rgba(74, 222, 128, 0.55);
+  background: rgba(21, 128, 61, 0.18);
+}
+.furn-icon { font-size: 1.9rem; }
+.pixel-sprite {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  object-fit: contain;
+}
+.scene-building-img {
+  height: 96px;
+  width: auto;
+  display: block;
+  margin: 0 auto 4px;
+}
+.scene-kos0-img {
+  height: 64px;
+  width: auto;
+  display: block;
+  margin: 0 auto 4px;
+}
+.scene-prop-tall {
+  height: 68px;
+  width: auto;
+}
+.scene-prop-gapura {
+  height: 68px;
+  width: auto;
+}
+.scene-furn-img {
+  width: 36px;
+  height: 36px;
+}
+.furn-sprite {
+  width: 52px;
+  height: 52px;
+}
+.furn-name { font-weight: 700; font-size: 0.85rem; }
+.furn-meta { font-size: 0.72rem; color: var(--text-muted); }
+
+/* ==================== SKILL TREE, STATS & MUTASI ==================== */
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.skill-card {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(216, 138, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.skill-card strong { font-size: 0.83rem; }
+.skill-card span { font-size: 0.72rem; color: var(--text-muted); }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.stat-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(176, 238, 255, 0.14);
+}
+.stat-box strong { display: block; font-size: 1rem; color: #fde047; }
+.stat-box span { font-size: 0.73rem; color: var(--text-muted); }
+.badge-shiny {
+  background: linear-gradient(90deg, rgba(236, 72, 153, 0.35), rgba(56, 189, 248, 0.35));
+  border: 1px solid rgba(244, 114, 182, 0.65);
+  color: #fbcfe8;
+}
 
 .btn-glass {
   display: inline-flex;

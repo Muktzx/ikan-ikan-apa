@@ -37,6 +37,7 @@ window.AquariumEntities = (function () {
       this.isVisitor = !!opts.isVisitor;
       this.passDir = opts.passDir ?? (this.facingRight ? 1 : -1);
       this.rarity = opts.rarity || species?.rarity || "common";
+      this.mutation = opts.mutation || null; // null | "gold" | "shiny"
       this.visitorBonusClaimed = false;
       this.leftTank = false;
       this.trailTimer = 0;
@@ -70,7 +71,8 @@ window.AquariumEntities = (function () {
         y: Math.round(this.y),
         foodsEaten: this.foodsEaten,
         stage: this.stage,
-        dropTimer: Number(this.dropTimer.toFixed(1))
+        dropTimer: Number(this.dropTimer.toFixed(1)),
+        mutation: this.mutation || null
       };
     }
 
@@ -126,7 +128,7 @@ window.AquariumEntities = (function () {
         desiredSpeed = baseSpeed * 1.65;
         if (nearestDist < this.getRenderSize(species) * 0.62) {
           nearestFood.eaten = true;
-          this.foodsEaten += 1;
+          this.foodsEaten += 1 + (ctx.foodGrowthBonus || 0);
           this.happyTimer = 1.2;
           const newStage = this.computeStage(species);
           if (newStage > this.stage) {
@@ -189,18 +191,25 @@ window.AquariumEntities = (function () {
 
       // Penjatuhan koin/berlian (hanya ikan peliharaan dewasa / stage >= 1)
       if (!this.isVisitor && this.stage >= 1) {
-        const sunBonus = 1 + (ctx.goldenSunLevel || 0) * 0.12;
-        this.dropTimer -= dt * (this.stage === 2 ? 0.72 : 0.45) * sunBonus;
+        const sunBonus = 1 + (ctx.goldenSunLevel || 0) * 0.1;
+        const rbSpeedMult = ctx.rebirthDropSpeedMult || 1;
+        const rbCoinMult = ctx.rebirthCoinMult || 1;
+        const rainBoost = ctx.rainBoost || 1;
+        const mutMult = this.mutation === "shiny" ? 3 : (this.mutation === "gold" ? 2 : 1);
+        this.dropTimer -= dt * (this.stage === 2 ? 0.30 : 0.16) * sunBonus * rbSpeedMult * rainBoost;
         if (this.dropTimer <= 0) {
-          const minInt = inter.dropIntervalMin ?? 9;
-          const maxInt = Math.max(minInt + 1, inter.dropIntervalMax ?? 17);
-          const baseInt = species?.dropInterval ?? rand(minInt, maxInt);
-          this.dropTimer = rand(Math.max(5, baseInt * 0.75), baseInt * 1.25);
+          const minInt = inter.dropIntervalMin ?? 28;
+          const maxInt = Math.max(minInt + 2, inter.dropIntervalMax ?? 48);
+          const baseInt = Math.max(20, (species?.dropInterval ?? 14) * 2.2);
+          this.dropTimer = rand(Math.max(minInt * 0.85, baseInt * 0.9), Math.max(maxInt, baseInt * 1.35));
 
-          const baseDiamondChance = (species?.diamondChance ?? inter.diamondChance ?? 0.1) * 0.55;
+          const baseDiamondChance = (species?.diamondChance ?? inter.diamondChance ?? 0.05) * 0.18 * (this.mutation ? 1.5 : 1);
           const isDiamond = this.stage === 2 && Math.random() < baseDiamondChance;
-          const coinBase = Math.max(4, Math.round((species?.coinValue ?? 14) * 0.55));
-          const value = isDiamond ? Math.max(1, Math.round(coinBase / 16)) : (this.stage === 2 ? coinBase : Math.max(4, Math.round(coinBase * 0.55)));
+          const coinBase = Math.max(1, Math.round((species?.coinValue ?? 14) * 0.12));
+          const stageCoin = this.stage === 2 ? coinBase : Math.max(1, Math.round(coinBase * 0.55));
+          const value = isDiamond
+            ? 1
+            : Math.max(1, Math.round(stageCoin * rbCoinMult * mutMult));
           if (onDropCoin) onDropCoin(this, isDiamond ? "diamond" : "coin", value);
         }
       }
@@ -267,9 +276,9 @@ window.AquariumEntities = (function () {
       this.dir = 1;
     }
 
-    update(dt, width, coins, mod, onCollect) {
-      const speed = mod.interaction?.snailSpeed ?? 28;
-      const collectRadius = mod.interaction?.snailAutoCollectRadius ?? 58;
+    update(dt, width, coins, mod, onCollect, speedMult = 1) {
+      const speed = (mod.interaction?.snailSpeed ?? 28) * speedMult;
+      const collectRadius = (mod.interaction?.snailAutoCollectRadius ?? 58) * (1 + (speedMult - 1) * 0.35);
       this.phase += dt * 3.2;
 
       // Cari koin terdekat (utamakan yang sudah mendekati dasar atau paling dekat secara horizontal)

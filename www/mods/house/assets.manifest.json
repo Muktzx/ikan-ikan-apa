@@ -1,0 +1,404 @@
+{
+  "baseTile": 16,
+  "outlineColor": "#2b2623",
+  "house": {
+    "0": {
+      "file": "mods/house/house_0.png",
+      "width": 32,
+      "height": 32,
+      "w_tiles": 2,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "1": {
+      "file": "mods/house/house_1.png",
+      "width": 32,
+      "height": 32,
+      "w_tiles": 2,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "2": {
+      "file": "mods/house/house_2.png",
+      "width": 48,
+      "height": 32,
+      "w_tiles": 3,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "3": {
+      "file": "mods/house/house_3.png",
+      "width": 48,
+      "height": 48,
+      "w_tiles": 3,
+      "h_tiles": 3,
+      "anchor_y": 1
+    },
+    "4": {
+      "file": "mods/house/house_4.png",
+      "width": 64,
+      "height": 48,
+      "w_tiles": 4,
+      "h_tiles": 3,
+      "anchor_y": 1
+    },
+    "5": {
+      "file": "mods/house/house_5.png",
+      "width": 64,
+      "height": 48,
+      "w_tiles": 4,
+      "h_tiles": 3,
+      "anchor_y": 1
+    },
+    "6": {
+      "file": "mods/house/house_6.png",
+      "width": 64,
+      "height": 64,
+      "w_tiles": 4,
+      "h_tiles": 4,
+      "anchor_y": 1
+    }
+  },
+  "kos": {
+    "0": {
+      "file": "mods/kos/kos_0.png",
+      "width": 32,
+      "height": 32,
+      "w_tiles": 2,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "1": {
+      "file": "mods/kos/kos_1.png",
+      "width": 32,
+      "height": 32,
+      "w_tiles": 2,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "2": {
+      "file": "mods/kos/kos_2.png",
+      "width": 48,
+      "height": 32,
+      "w_tiles": 3,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "3": {
+      "file": "mods/kos/kos_3.png",
+      "width": 48,
+      "height": 48,
+      "w_tiles": 3,
+      "h_tiles": 3,
+      "anchor_y": 1
+    },
+    "4": {
+      "file": "mods/kos/kos_4.png",
+      "width": 64,
+      "height": 48,
+      "w_tiles": 4,
+      "h_tiles": 3,
+      "anchor_y": 1
+    },
+    "5": {
+      "file": "mods/kos/kos_5.png",
+      "width": 64,
+      "height": 48,
+      "w_tiles": 4,
+      "h_tiles": 3,
+      "anchor_y": 1
+    },
+    "6": {
+      "file": "mods/kos/kos_6.png",
+      "width": 64,
+      "height": 64,
+      "w_tiles": 4,
+      "h_tiles": 4,
+      "anchor_y": 1
+    }
+  },
+  "furniture": {
+    "tikar": {
+      "file": "mods/furniture/tikar.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "karpet_bulu": {
+      "file": "mods/furniture/karpet_bulu.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "meja_kayu": {
+      "file": "mods/furniture/meja_kayu.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "sofa_kain": {
+      "file": "mods/furniture/sofa_kain.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "kipas_angin": {
+      "file": "mods/furniture/kipas_angin.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "tv_tabung": {
+      "file": "mods/furniture/tv_tabung.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "tv_oled": {
+      "file": "mods/furniture/tv_oled.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "lampu_gantung": {
+      "file": "mods/furniture/lampu_gantung.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "ac_split": {
+      "file": "mods/furniture/ac_split.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "kasur_kapuk": {
+      "file": "mods/furniture/kasur_kapuk.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "kasur_king": {
+      "file": "mods/furniture/kasur_king.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "lemari_jati": {
+      "file": "mods/furniture/lemari_jati.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "meja_belajar": {
+      "file": "mods/furniture/meja_belajar.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "pc_gaming": {
+      "file": "mods/furniture/pc_gaming.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "cermin_estetik": {
+      "file": "mods/furniture/cermin_estetik.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "kompor_gas": {
+      "file": "mods/furniture/kompor_gas.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "dispenser": {
+      "file": "mods/furniture/dispenser.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "kulkas_2p": {
+      "file": "mods/furniture/kulkas_2p.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "microwave": {
+      "file": "mods/furniture/microwave.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "rice_cooker": {
+      "file": "mods/furniture/rice_cooker.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "mesin_kopi": {
+      "file": "mods/furniture/mesin_kopi.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "pot_bunga": {
+      "file": "mods/furniture/pot_bunga.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "rak_buku": {
+      "file": "mods/furniture/rak_buku.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "akuarium_mini": {
+      "file": "mods/furniture/akuarium_mini.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "ayunan_taman": {
+      "file": "mods/furniture/ayunan_taman.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "gazebo_bambu": {
+      "file": "mods/furniture/gazebo_bambu.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "kolam_koi": {
+      "file": "mods/furniture/kolam_koi.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "piano_klasik": {
+      "file": "mods/furniture/piano_klasik.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "panel_surya": {
+      "file": "mods/furniture/panel_surya.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "home_theater": {
+      "file": "mods/furniture/home_theater.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    },
+    "patung_emas": {
+      "file": "mods/furniture/patung_emas.png",
+      "width": 16,
+      "height": 16,
+      "w_tiles": 1,
+      "h_tiles": 1,
+      "anchor_y": 1
+    }
+  },
+  "plants": {
+    "pohon_pisang": {
+      "file": "mods/plants/pohon_pisang.png",
+      "width": 16,
+      "height": 32,
+      "w_tiles": 1,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "bambu": {
+      "file": "mods/plants/bambu.png",
+      "width": 16,
+      "height": 32,
+      "w_tiles": 1,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "lampu_jalan": {
+      "file": "mods/plants/lampu_jalan.png",
+      "width": 16,
+      "height": 32,
+      "w_tiles": 1,
+      "h_tiles": 2,
+      "anchor_y": 1
+    },
+    "gapura": {
+      "file": "mods/plants/gapura.png",
+      "width": 32,
+      "height": 32,
+      "w_tiles": 2,
+      "h_tiles": 2,
+      "anchor_y": 1
+    }
+  }
+}

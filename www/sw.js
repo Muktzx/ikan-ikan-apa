@@ -1,4 +1,4 @@
-const CACHE_NAME = "cozy-sungai-v16";
+const CACHE_NAME = "cozy-sungai-v21";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -9,9 +9,11 @@ const CORE_ASSETS = [
   "./js/mod-loader.js",
   "./js/entities.js",
   "./js/renderer.js",
+  "./js/house.js",
   "./js/game.js",
   "./mods/mod.config.js",
   "./mods/backgrounds/desa_darat.png",
+  "./mods/backgrounds/kampung_sim.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];

@@ -23,19 +23,35 @@
       <div class="currency-bar">
         <div class="pill coin-pill" title="Koin">
           <span class="pill-icon">🪙</span>
-          <span id="coinsValue">150</span>
+          <span id="coinsValue">25</span>
         </div>
         <div class="pill diamond-pill" title="Berlian">
           <span class="pill-icon">💎</span>
           <span id="diamondsValue">0</span>
         </div>
-        <div class="pill fish-pill" title="Jumlah Ikan">
-          <span class="pill-icon">🐟</span>
-          <span id="fishCountValue">0</span>
+        <div class="pill rupiah-pill" title="Duit Kertas (Rupiah) — Dari menjual ikan & sewa kos">
+          <span class="pill-icon">💵</span>
+          <span id="rupiahValue">Rp 0</span>
         </div>
+        <div class="pill fish-pill" title="Jumlah Ikan / Kapasitas Tangki">
+          <span class="pill-icon">🐟</span>
+          <span id="fishCountValue">0/8</span>
+        </div>
+        <button class="pill rebirth-pill" id="rebirthPill" title="Kelahiran Kembali (Rebirth) — Klik untuk lihat syarat & bonus">
+          <span class="pill-icon">🔄</span>
+          <span id="rebirthValue">Rb.0</span>
+        </button>
       </div>
 
       <div class="hud-actions">
+        <button class="btn-glass" id="btnHouse" title="Halaman Rumah, Perabotan & Kos (Duit Kertas / Rupiah)">
+          <span>🏠</span>
+          <span class="btn-label">Rumah</span>
+        </button>
+        <button class="btn-glass" id="btnQuests" title="Misi Harian, Pencapaian & Statistik">
+          <span>🏆</span>
+          <span class="btn-label" id="questBtnLabel">Misi</span>
+        </button>
         <button class="btn-glass" id="btnCatalog" title="Katalog Koleksi Ikan">
           <span>📖</span>
           <span class="btn-label" id="catalogCountLabel">Katalog</span>
@@ -76,13 +92,84 @@
 
       <div class="tabs" role="tablist">
         <button class="tab active" data-shop-tab="fish">🐟 Ikan</button>
+        <button class="tab" data-shop-tab="owned">🐠 Ikan Saya</button>
         <button class="tab" data-shop-tab="dex">📖 Katalog</button>
         <button class="tab" data-shop-tab="decor">🪸 Dekorasi</button>
         <button class="tab" data-shop-tab="upgrade">✨ Upgrade</button>
+        <button class="tab" data-shop-tab="rebirth">🔄 Rebirth</button>
       </div>
 
       <div class="drawer-body" id="shopBody"></div>
     </aside>
+
+    <!-- Panel Misi Harian, Pencapaian & Statistik -->
+    <aside class="drawer hidden" id="questDrawer" aria-label="Misi dan Statistik">
+      <div class="drawer-header">
+        <div>
+          <h2>Misi &amp; Statistik</h2>
+          <p class="drawer-sub">Selesaikan misi harian, pencapaian &amp; pantau rekormu</p>
+        </div>
+        <button class="btn-close" data-close="questDrawer" aria-label="Tutup">✕</button>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-quest-tab="daily">🎯 Harian</button>
+        <button class="tab" data-quest-tab="ach">🏅 Pencapaian</button>
+        <button class="tab" data-quest-tab="stats">📊 Statistik</button>
+      </div>
+      <div class="drawer-body" id="questBody"></div>
+    </aside>
+
+    <!-- Halaman Baru: Desa, Rumah & Kos FULL LAYAR (Sistem Duit Kertas / Rupiah) -->
+    <section class="house-page hidden" id="housePage" aria-label="Desa Kampung Nusantara">
+      <canvas id="villageCanvas" aria-label="Peta Desa Kampung Nusantara"></canvas>
+
+      <header class="hud-top village-hud">
+        <div class="currency-bar">
+          <div class="pill rupiah-pill" title="Duit Kertas (Rupiah)">
+            <span class="pill-icon">💵</span>
+            <span id="houseRupiahValue">Rp 0</span>
+          </div>
+          <div class="pill coin-pill" title="Pendapatan Kos / Menit">
+            <span class="pill-icon">🏢</span>
+            <span id="houseKosRateValue">Rp 0/mnt</span>
+          </div>
+          <div class="pill fish-pill" title="Skor Kenyamanan Rumah">
+            <span class="pill-icon">🛋️</span>
+            <span id="houseComfortValue">2</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button class="btn-glass" id="btnVillageManage" title="Kelola Tanah, Rumah, Perabotan & Kos">
+            <span>🛍️</span>
+            <span class="btn-label">Kelola Desa</span>
+          </button>
+          <button class="btn-glass" id="btnVillageCollectKos" title="Ambil Uang Sewa Kos">
+            <span>💵</span>
+            <span class="btn-label" id="villageKosBtnLabel">Kas Kos</span>
+          </button>
+          <button class="btn-glass btn-accent" id="btnCloseHouse" title="Kembali ke Sungai Cozy">
+            <span>🌊</span>
+            <span class="btn-label">Sungai</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="hint-toast" id="villageHintToast">
+        Klik Rumah/Kos untuk kelola • Klik warga &amp; hewan desa untuk menyapa • Klik 💵 di atas Kos untuk ambil sewa
+      </div>
+
+      <aside class="drawer hidden" id="houseDrawer" aria-label="Kelola Rumah dan Kos">
+        <div class="drawer-header">
+          <div>
+            <h2>🏡 Desa, Rumah &amp; Kos</h2>
+            <p class="drawer-sub">Beli tanah, upgrade bangunan, perabotan &amp; kos pakai Duit Kertas (Rp)</p>
+          </div>
+          <button class="btn-close" data-close="houseDrawer" aria-label="Tutup">✕</button>
+        </div>
+        <div class="drawer-body" id="houseBody"></div>
+      </aside>
+    </section>
 
     <!-- Panel Mod Studio (Modal/Drawer Lebar) -->
     <aside class="drawer drawer-wide hidden" id="modDrawer" aria-label="Mod Studio">
@@ -141,6 +228,7 @@
   <script src="js/mod-loader.js"></script>
   <script src="js/entities.js"></script>
   <script src="js/renderer.js"></script>
+  <script src="js/house.js"></script>
   <script src="js/game.js"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
